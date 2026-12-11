@@ -37,7 +37,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   public webbed = false;
   private maxHpValue: number = PLAYER.maxHp;
   /** The held skills' 보유 효과 on the survivor (0.84): crit points, move speed and health. */
-  private held = { critChance: 0, moveSpeedScale: 1, maxHpScale: 1, contactDamageScale: 1 };
+  private held = { critChance: 0, moveSpeedScale: 1, maxHpScale: 1, contactDamageScale: 1, shotDamageScale: 1 };
   /** What the run's 재능의 파편 give the survivor itself (0.102): move speed and max health, each an 증폭. */
   private shards = { moveSpeedScale: 1, maxHpScale: 1 };
   private analog?: AnalogInput;
@@ -210,12 +210,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     readonly moveSpeedScale: number;
     readonly maxHpScale: number;
     readonly contactDamageScale?: number;
+    readonly shotDamageScale?: number;
   }): void {
     this.held = {
       critChance: bonus.critChance,
       moveSpeedScale: bonus.moveSpeedScale,
       maxHpScale: bonus.maxHpScale,
       contactDamageScale: bonus.contactDamageScale ?? 1,
+      shotDamageScale: bonus.shotDamageScale ?? 1,
     };
     const was = this.maxHpValue;
     this.maxHpValue = this.fullHp();
@@ -341,6 +343,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     this.invulnerableUntil = now + PLAYER.invulnerableMs * this.gear.invulnerableScale;
     this.hurt(amount);
+  }
+
+  /** An enemy's shot landing: `takeDamage`, less 내려찍기's 보유 효과 (0.172). */
+  public takeShot(amount: number): void {
+    this.takeDamage(amount * this.held.shotDamageScale);
   }
 
   /**

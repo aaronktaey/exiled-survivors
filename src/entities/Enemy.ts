@@ -149,6 +149,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
   private frozenMs = 0;
   /** A posed kind (EnemyKindSpec.poses): how long its cast pose has left. */
   private castPoseMs = 0;
+  /** 기절 (내려찍기, 0.172): how long it has left, and what every hit on it gains meanwhile. */
+  private stunMs = 0;
+  private stunGain = 0;
+  /** While this runs it cannot be stunned (again): the stun itself and the rest after it. */
+  private stunGuardMs = 0;
   /** 감전 (낙뢰 각성): every hit on it lands harder while this lasts. */
   private shockMs = 0;
   /** The crackle round a 감전 enemy, redrawn every SHOCK_FX.redrawMs. */
@@ -340,6 +345,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.flashMs = 0;
     this.chillMs = 0;
     this.frozenMs = 0;
+    this.stunMs = 0;
+    this.stunGain = 0;
+    this.stunGuardMs = 0;
     this.shockMs = 0;
     this.castPoseMs = 0;
     this.shockFx?.clear();
@@ -693,6 +701,9 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.hooks = undefined;
     this.chillMs = 0;
     this.frozenMs = 0;
+    this.stunMs = 0;
+    this.stunGain = 0;
+    this.stunGuardMs = 0;
     this.shockMs = 0;
     this.castPoseMs = 0;
     this.shockFx?.clear();
@@ -719,6 +730,34 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.plate?.destroy(fromScene);
     this.shockFx?.destroy(fromScene);
     super.destroy(fromScene);
+  }
+
+  /** True while 기절 (내려찍기). */
+  public get isStunned(): boolean {
+    return this.stunMs > 0;
+  }
+
+  /** The share more every hit on it deals while it is 기절 (내려찍기 각성); 0 otherwise. */
+  public get stunAmplify(): number {
+    return this.stunMs > 0 ? this.stunGain : 0;
+  }
+
+  /**
+   * 기절 for `durationMs` (내려찍기, 0.172): it stands still and throws
+   * nothing, as when frozen, and every hit on it meanwhile deals `amplify`
+   * more. A 키메라 (`unstoppable`) shrugs it off, as it does the ice, and
+   * so does one still stunned or within `restMs` of its last stun wearing
+   * off — a fast skill cannot hold it still for good. True when it took.
+   */
+  public stun(durationMs: number, amplify = 0, restMs = 0): boolean {
+    if (!this.active || this.spec.unstoppable || this.stunGuardMs > 0) {
+      return false;
+    }
+    this.freeze(durationMs);
+    this.stunMs = durationMs;
+    this.stunGain = amplify;
+    this.stunGuardMs = durationMs + restMs;
+    return true;
   }
 
   /** True while 감전 (낙뢰 각성). */
@@ -846,6 +885,12 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
       if (this.chillMs <= 0) {
         this.applyTint();
       }
+    }
+    if (this.stunMs > 0) {
+      this.stunMs -= dt;
+    }
+    if (this.stunGuardMs > 0) {
+      this.stunGuardMs -= dt;
     }
     this.drawShock(dt);
     this.drawCast(dt);

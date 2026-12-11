@@ -123,6 +123,7 @@ export const en: Strings = {
     contactDamageScale: '{n}% less contact damage taken',
     potionChanceScale: '{n}% more potion drops',
     critMultiplier: 'crit damage +{n} pts',
+    shotDamageScale: '{n}% less projectile damage taken',
   },
   mastery: {
     title: '{skill} Awakened!',
@@ -137,6 +138,8 @@ export const en: Strings = {
       drone: '{droneTimes} times as many drones',
       poisonNova: 'Poison stacks {stacks} at a time',
       beam: 'When the enemy under the beam dies, {beamCarry} of its Focus carries on to the next',
+      groundSlam: 'A stunned enemy takes {slamAmp} more damage',
+      whirlwind: 'Every enemy a spin kills brings the next spin {whirlHaste} sooner, up to {whirlHasteMax}',
     },
     title2: '{skill} Awakened Again!',
     card2: 'Second awakening — {effect}',
@@ -150,6 +153,8 @@ export const en: Strings = {
       drone: 'Every {bombEvery}th shot of a drone drops a bomb on a small area for {bombShare} damage',
       poisonNova: 'At {max} stacks the poison bursts and its stacks are gone: the whole {max}-stack poison’s damage at once on every enemy in range of it',
       beam: 'The beam widens, and every other enemy in it takes {beamPierce} of the damage',
+      groundSlam: 'A second shockwave goes out from where it landed, dealing {slamWaveShare} of the damage to enemies within {slamWaveScale} times the area',
+      whirlwind: 'The spin reaches {whirlReach} times as far, and every {whirlClearEvery} spins it destroys every enemy projectile inside it',
     },
   },
   tuning: {
@@ -449,6 +454,8 @@ export const en: Strings = {
       'Taking a skill you already hold from a Random Skill upgrades it. You can hold {subSkillsMax} skills besides your main one.',
       'Every skill you hold gives a held effect to all of them — the Fireball, for one, widens every skill’s area.',
       'The {beam} never lets go of the enemy it has taken. To turn it on another, step out of range and come back.',
+      'An enemy hit by the {groundSlam} is stunned for a moment: it cannot move or shoot. When you are surrounded, that is your way out.',
+      'The more enemies a {whirlwind} cuts at once, the harder that spin hits. Walk into the thick of them.',
       'Share out your {passivePoints} Talent points on the title screen to make the stats you want come up more often as Talent Shards.',
       'Once your main skill is at its top, every level-up lets you pick a Talent Shard and keep growing.',
       'Walk up to an altar and it calls up a pack. A Chimera from a Chimera altar is worth ×{scoreChimera} score.',
@@ -752,6 +759,8 @@ export const en: Strings = {
       drone: 'Drone',
       poisonNova: 'Toxic Burst',
       beam: 'Beam',
+      groundSlam: 'Ground Slam',
+      whirlwind: 'Whirlwind',
     },
     skillSummaries: {
       meleeStrike: 'A short swing at the nearest enemy, catching everything in the arc.',
@@ -763,6 +772,8 @@ export const en: Strings = {
       drone: 'Little remote robots fly up close to the enemies that come within range and shoot them with little guns. When one dies or strays out of range, a drone moves on to the next.',
       poisonNova: 'Poison bursts out from you in a ring, hurting every enemy it reaches and stacking poison on it. Each stack deals damage every second, and every new hit starts the whole poison over, so an enemy that stays close fills up with it.',
       beam: 'A beam held on the nearest enemy. Every hit on the same enemy builds Focus: {beamStep} more damage a stack, up to {beamMax}. When that enemy dies or gets out of range, it starts over on the next. The beam runs on through to the end of its range, and every other enemy in it takes {beamShare} of the damage.',
+      groundSlam: 'A slow, heavy blow on the ground at your feet that hurts every enemy around you and stuns it for {slamStun}s. Strongest at the middle, falling to {slamEdge} at the edge. An enemy cannot be stunned again for {slamRest}s after it wears off.',
+      whirlwind: 'Spins on the spot, cutting every enemy around you. Each enemy caught in a spin raises that spin’s damage by {whirlStep}, up to {whirlMax}. The more enemies, the stronger.',
     },
     tags: {
       물리: 'physical',

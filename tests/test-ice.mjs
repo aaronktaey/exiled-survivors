@@ -284,18 +284,19 @@ check('and the next spear reaches one enemy further', struck(deeper.hp, 3, deepe
 // --- 10. it joins the same drop roll as the rest ---
 const rate = await run(`
   const seen = {};
-  const N = 150000;
+  // Enough rolls that an even share stands clear of its own spread with eleven skills (0.172).
+  const N = 450000;
   let drops = 0;
   for (let i = 0; i < N; i++) {
     const d = s.rollSkillDrop();
     if (d) { drops++; seen[d.id] = (seen[d.id] ?? 0) + 1; }
   }
-  return { rate: drops / N, seen, want: window.config.SKILL_DROP.chance };
+  return { rate: drops / N, drops, seen, want: window.config.SKILL_DROP.chance };
 `);
 console.log('drop roll:', JSON.stringify(rate));
 check('total drop chance is the configured one', Math.abs(rate.rate - rate.want) < rate.want * 0.15,
   `measured ${(rate.rate * 100).toFixed(2)}%, configured ${(rate.want * 100).toFixed(2)}%`);
-const share = (rate.rate * 150000) / Object.keys(rate.seen).length;
+const share = rate.drops / Object.keys(rate.seen).length;
 check('every droppable gets an even share of the roll, 얼음창 among them',
   'iceSpear' in rate.seen && Object.values(rate.seen).every(n => Math.abs(n - share) < share * 0.25),
   Object.entries(rate.seen).map(([k, n]) => `${k} ${n}`).join(' / '));

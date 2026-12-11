@@ -212,6 +212,8 @@ export interface Strings {
     readonly potionChanceScale: string;
     /** What a critical hit is worth, {n} points more (0.167: 광선). */
     readonly critMultiplier: string;
+    /** {n}% off what an enemy's shot does (0.172: 내려찍기). */
+    readonly shotDamageScale: string;
   };
   readonly mastery: {
     /** The banner when it happens: {skill}. */
@@ -231,6 +233,10 @@ export interface Strings {
       readonly poisonNova: string;
       /** {beamCarry} */
       readonly beam: string;
+      /** {slamAmp} */
+      readonly groundSlam: string;
+      /** {whirlHaste} {whirlHasteMax} */
+      readonly whirlwind: string;
     };
     /** 2차 각성 (SKILL_MASTERY.second): its banner, its card line, and one line a skill. */
     readonly title2: string;
@@ -248,6 +254,10 @@ export interface Strings {
       readonly poisonNova: string;
       /** {beamPierce} */
       readonly beam: string;
+      /** {slamWaveScale} {slamWaveShare} */
+      readonly groundSlam: string;
+      /** {whirlReach} {whirlClearEvery} */
+      readonly whirlwind: string;
     };
   };
   /** 밸런스: the admin's dial panel. */

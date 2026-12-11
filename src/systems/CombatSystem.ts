@@ -565,7 +565,9 @@ export class CombatSystem {
     const crit = this.player.critChance > 0 && Math.random() < this.player.critChance;
     // 감전 (낙뢰 각성): every hit on it lands harder while it lasts.
     const shocked = enemy.isShocked ? 1 + SKILL_MASTERY.thunderShock.amplify : 1;
-    const dealt = Math.round(amount * shocked * (crit ? this.hooks.critMultiplier() : 1));
+    // 기절 (내려찍기 각성, 0.172): the same, while it is stunned.
+    const stunned = 1 + enemy.stunAmplify;
+    const dealt = Math.round(amount * shocked * stunned * (crit ? this.hooks.critMultiplier() : 1));
 
     // 설정's 데미지 숫자 표시 (0.101) hides these, and only these.
     if (settings.value.damageNumbers) {
@@ -730,7 +732,7 @@ export class CombatSystem {
       });
       return;
     }
-    this.player.takeDamage(shot.damage);
+    this.player.takeShot(shot.damage);
   };
 
   private onGemTouch: Phaser.Types.Physics.Arcade.ArcadePhysicsCallback = (_player, b) => {

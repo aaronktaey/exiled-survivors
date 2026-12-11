@@ -68,7 +68,7 @@ interface Zoom {
 }
 /** The 스킬 tab's pages: the skills with dials, and 공통 only while some dial is on it. */
 const pageSkills = (): string[] =>
-  ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova', 'beam', 'common'].filter((page) =>
+  ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova', 'beam', 'groundSlam', 'whirlwind', 'common'].filter((page) =>
     DIALS.some((dial) => dial.tab === 'skills' && dial.skill === page),
   );
 

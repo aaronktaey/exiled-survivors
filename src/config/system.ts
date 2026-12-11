@@ -449,6 +449,10 @@ export const AUDIO = {
     poisonNova: { files: ['assets/voidSphere.mp3'], volume: 0.3, gapMs: 300 },
     // No clip of its own yet: 공허구체's hum, quiet and well apart — the beam hurts several times a second.
     beam: { files: ['assets/voidSphere.mp3'], volume: 0.2, gapMs: 450 },
+    // No clips of their own yet (0.172): 내려찍기 lands with 화염구's burst,
+    // 회전베기 cuts with 타격's swings, a little quieter — it goes round every second.
+    groundSlam: { files: ['assets/fireball.mp3'], volume: 0.45 },
+    whirlwind: { files: ['assets/attack1.mp3', 'assets/attack2.mp3', 'assets/attack3.mp3'], volume: 0.35 },
   } as Partial<
     Record<
       SkillId,

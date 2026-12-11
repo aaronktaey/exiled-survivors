@@ -123,6 +123,7 @@ export const ja: Strings = {
     contactDamageScale: '受ける接触ダメージ {n}% 減少',
     potionChanceScale: 'ポーションのドロップ率 {n}% 増幅',
     critMultiplier: 'クリティカルダメージ +{n}%p',
+    shotDamageScale: '受ける投射物ダメージ {n}% 減少',
   },
   mastery: {
     title: '{skill} 覚醒!',
@@ -137,6 +138,8 @@ export const ja: Strings = {
       drone: 'ドローンの数が {droneTimes} 倍になります',
       poisonNova: '毒が {stacks} 重ずつ重なります',
       beam: '光線を当てていた敵が倒れると、集束の {beamCarry} が次の敵に引き継がれます',
+      groundSlam: '気絶した敵が受けるダメージが {slamAmp} 増えます',
+      whirlwind: '回転で倒した敵一体ごとに、次の回転が {whirlHaste} ずつ、最大 {whirlHasteMax} まで早くなります',
     },
     title2: '{skill} 第二覚醒!',
     card2: '第二覚醒 — {effect}',
@@ -150,6 +153,8 @@ export const ja: Strings = {
       drone: 'ドローンが {bombEvery} 回撃つたびに、小さな範囲に {bombShare} のダメージの爆弾を落とします',
       poisonNova: '{max} 重に達すると重ねた数が消えて弾けます：{max} 重すべてのダメージが周囲の範囲内の敵に一度に入ります',
       beam: '光線が太くなり、貫かれたほかの敵もダメージを {beamPierce} 受けます',
+      groundSlam: '叩いた場所から衝撃波がもう一度広がり、{slamWaveScale} 倍の範囲内の敵にダメージの {slamWaveShare} を与えます',
+      whirlwind: '回転の範囲が {whirlReach} 倍に広がり、{whirlClearEvery}回目の回転ごとに範囲内の敵の投射物をすべて破壊します',
     },
   },
   tuning: {
@@ -449,6 +454,8 @@ export const ja: Strings = {
       'ランダムスキルで持っているスキルを選ぶとそのスキルが強化されます。サブスキルは {subSkillsMax} 個まで持てます。',
       'スキルは持っているだけで保有効果が付きます。例えばファイアボールを持つと全スキルの効果範囲が広がります。',
       '{beam}は一度捉えた敵を離しません。ほかの敵に向けたいときは、射程の外に出てからもう一度近づきましょう。',
+      '{groundSlam}が当たった敵は少しのあいだ気絶し、動くことも撃つこともできません。囲まれたときの逃げ道になります。',
+      '{whirlwind}は一度に多くの敵を斬るほど、その回転が強くなります。敵が集まった場所に入りましょう。',
       'タイトル画面の才能でポイント {passivePoints} 点を振ると、欲しい能力値の才能の欠片が出やすくなります。',
       'メインスキルが最大レベルになると、レベルアップのたびに才能の欠片を選んで強くなり続けられます。',
       '祭壇に近づくと敵の群れが現れます。キメラの祭壇のキメラはスコア ×{scoreChimera} です。',
@@ -752,6 +759,8 @@ export const ja: Strings = {
       drone: 'ドローン',
       poisonNova: '毒性爆発',
       beam: '光線',
+      groundSlam: '叩きつけ',
+      whirlwind: '回転斬り',
     },
     skillSummaries: {
       meleeStrike: '最も近い敵へ短く振り抜き、範囲内の敵をまとめて叩きます。',
@@ -763,6 +772,8 @@ export const ja: Strings = {
       drone: '小さな遠隔ロボットが範囲内に入った敵に近づき、小さな銃で撃ちます。敵が倒れるか範囲外に出ると、次の敵へ移ります。',
       poisonNova: '生存者を中心に毒が輪となって弾け広がり、触れたすべての敵にダメージを与えて毒を重ねます。毒は重ねるごとに毎秒ダメージを与え、再び当たると毒全体の時間が最初から流れ直します。そばに長くいる敵ほど毒が溜まります。',
       beam: '最も近い敵一体に光線を当て続けます。同じ敵に当てるたびに集束が重なり、ダメージが {beamStep} ずつ、最大 {beamMax} まで増えます。その敵が倒れるか射程の外に出ると、次の敵に最初から重ね直します。光線は敵を貫いて射程の端まで伸び、その中にいるほかの敵にもダメージの {beamShare} を与えます。',
+      groundSlam: '足元をゆっくり重く叩きつけ、周囲のすべての敵にダメージを与えて {slamStun} 秒間気絶させます。中心で最も強く、端に近いほど弱くなり、端では {slamEdge} になります。気絶が解けた敵は {slamRest} 秒間、再び気絶しません。',
+      whirlwind: 'その場で一回転し、周囲のすべての敵を斬ります。一度に斬った敵一体ごとにその回転のダメージが {whirlStep} ずつ、最大 {whirlMax} まで増えます。敵が多いほど強くなります。',
     },
     tags: {
       물리: '物理',

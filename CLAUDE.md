@@ -842,6 +842,62 @@ Read `git log` for what changed and when. What is not in the log:
   Sound borrows 공허구체's. The four the user did not pick, if asked for:
   지뢰 (laid as the survivor walks), 회전 칼날 (out and back), 방벽 (a shield
   that bursts), 산탄 (a cone).
+- **내려찍기 · 회전베기 (0.172; the user asked for melee skills, took these
+  two off a list of three, and left the designs and numbers as proposed —
+  none of the numbers are theirs, so theirs to retune).** Both are areas
+  round the survivor measured to an enemy's drawn edge (`shownRadius`), in
+  `AREA_RANGED` (GameScene) with 타격 and 독성폭발 so `areaScale` widens
+  them; picks 피해 · 공격속도 · 범위; tags 물리 · 공격 · 근접 · 범위.
+  - 내려찍기, id `groundSlam`, `weapons/GroundSlam.ts`, `GROUND_SLAM`,
+    `GROUND_SLAM_FX`: every cooldown, with an enemy in reach, everything
+    within the range takes the hit — whole at the middle, `edgeShare` at the
+    rim — and is 기절 `stunMs`, never again within `stunRestMs` of it
+    wearing off (at twenty 공격속도 picks the blow lands every 0.5s, under
+    the stun's 0.6s: without the rest nothing in reach would ever move).
+    300 · 0.4 · 85 (120 a second at the middle,
+    60 at the rim, round 타격's 110). 각성: a 기절 enemy takes `stunAmplify`
+    more from every hit (the blow lands before the stun, so not from
+    itself). 2차: `aftershock` — a wave from the same spot `delayMs` later,
+    `radiusScale` × the range, `damageShare`, flat, stunning no one. 보유
+    효과: `shotDamageScale` (a new `HeldSkillBonus` key: `Player.takeShot`,
+    which `onEnemyShotHit` calls — an enemy's shot only, not a 우두머리's
+    laser or leap). Sound borrows 화염구's; its look holds a `hammer`
+    (a new LookProp).
+  - **기절 is `Enemy.stun(durationMs, amplify, restMs)`**: `freeze` (so a
+    키메라, `unstoppable`, shrugs it off) plus `stunMs`/`stunGain`, refused
+    while `stunGuardMs` (the stun and its rest) runs;
+    `CombatSystem.hit` multiplies by 1 + `enemy.stunAmplify` beside 감전.
+    The stars over a stunned enemy are drawn by the weapon, not the Enemy.
+  - 회전베기, id `whirlwind`, `weapons/Whirlwind.ts`, `WHIRLWIND`,
+    `WHIRLWIND_FX`: a spin hits everything within the range, and each enemy
+    caught makes that spin `perEnemy` (6%) stronger, `maxEnemies` (10)
+    counted at most. 70 · 1 · 60: 74 a second on a lone enemy, 112 on each
+    of ten — the other way round from 광선. 각성: each enemy a spin kills
+    takes `hastePerKill` off the wait for the next (`hasteMax`, that wait
+    only). 2차: `reachScale` × the reach, and every `shotClearEvery`-th spin
+    strikes down the enemy shots inside it (the same every-third rule the
+    user set for 타격 in 0.153 — proposed as every spin, held to that).
+    보유 효과: `areaScale` 1.1 (multiplies with 화염구's). Sound borrows
+    타격's.
+  - `attackCoeff` 1.5 and 0.6: what 타격 takes of a weapon's attack in a
+    second (0.61 swings) at their paces.
+  - Mind 0.170–0.171's lesson on the 광선 before raising either: these two
+    do wait on an enemy in reach, so the table flatters them less, but the
+    user tunes by how play feels, not by the table.
+  - The third on that list, not picked: 찌르기 (a line through the nearest
+    enemy, strongest on the first).
+- **The start pick past nine cards (0.172).** Eleven skills made a fourth
+  row, and a phone lying down then had
+  cards 51 high with their lines over each other. `SkillPickScene` now
+  takes as many across as keep it to three rows (`across`), where the
+  width fits them at 150; upright it is still two across. A thirteenth
+  card goes five across on a PC; check a phone
+  lying down (844×390) whenever a skill is added — test-responsive does
+  not catch lines crossing there.
+- **fontTools on the Mac.** `tools/make-ko-font.py` and `make-zh-font.py`
+  need fontTools and brotli, which the Mac's python3 does not have:
+  `python3 -m venv /tmp/fontvenv && /tmp/fontvenv/bin/pip install fonttools
+  brotli`, then run the tools with `/tmp/fontvenv/bin/python`.
 - **Trial skills (0.96).** `SKILL_TRIAL` (balance.ts) names skills offered
   only to listed account ids — the 드론, to the user's own (Taeyeon Kim,
   `mli6lWxFN7F41CC6`), while it was tried — empty since 0.97. `systems/SkillGate.skillOffered`

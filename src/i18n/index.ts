@@ -20,6 +20,8 @@ import {
   SKILL_HELD_BONUS,
   POISON_NOVA,
   BEAM,
+  GROUND_SLAM,
+  WHIRLWIND,
 } from '@/config';
 import { en } from '@/i18n/en';
 import { ja } from '@/i18n/ja';
@@ -144,6 +146,10 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
           bombShare: pct(droneBomb.damageShare),
           max: POISON_NOVA.maxStacks,
           beamPierce: pct(BEAM.pierce.awakened.damageShare),
+          slamWaveScale: GROUND_SLAM.aftershock.radiusScale,
+          slamWaveShare: pct(GROUND_SLAM.aftershock.damageShare),
+          whirlReach: WHIRLWIND.reachScale,
+          whirlClearEvery: WHIRLWIND.shotClearEvery,
         })
       : '';
   }
@@ -163,6 +169,9 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
     droneTimes,
     stacks: POISON_NOVA.stacksPerHitAwakened,
     beamCarry: pct(BEAM.carryShare),
+    slamAmp: pct(GROUND_SLAM.stunAmplify),
+    whirlHaste: pct(WHIRLWIND.hastePerKill),
+    whirlHasteMax: pct(WHIRLWIND.hasteMax),
   });
 }
 
@@ -212,15 +221,24 @@ export function heldBonusText(id: SkillId): string {
   if (bonus?.critMultiplier) {
     lines.push(fill(copy.critMultiplier, { n: Math.round(bonus.critMultiplier * 100) }));
   }
+  if (bonus?.shotDamageScale) {
+    lines.push(fill(copy.shotDamageScale, { n: Math.round((1 - bonus.shotDamageScale) * 100) }));
+  }
   return lines.length > 0 ? fill(copy.line, { effects: lines.join(' · ') }) : '';
 }
 
 export function skillSummary(id: SkillId): string {
-  // 광선's numbers are BEAM's (0.167); the other summaries carry none to fill.
+  // 광선's numbers are BEAM's (0.167), 내려찍기's and 회전베기's their own tables' (0.172);
+  // the other summaries carry none to fill.
   return fill(t().names?.skillSummaries?.[id] ?? SKILLS[id].summary, {
     beamStep: `${Math.round(BEAM.rampPerStack * 100)}%`,
     beamShare: `${Math.round(BEAM.pierce.damageShare * 100)}%`,
     beamMax: `+${Math.round(BEAM.rampPerStack * BEAM.maxStacks * 100)}%`,
+    slamStun: GROUND_SLAM.stunMs / 1000,
+    slamRest: GROUND_SLAM.stunRestMs / 1000,
+    slamEdge: `${Math.round(GROUND_SLAM.edgeShare * 100)}%`,
+    whirlStep: `${Math.round(WHIRLWIND.perEnemy * 100)}%`,
+    whirlMax: `+${Math.round(WHIRLWIND.perEnemy * WHIRLWIND.maxEnemies * 100)}%`,
   });
 }
 
