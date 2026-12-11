@@ -827,8 +827,12 @@ Read `git log` for what changed and when. What is not in the log:
   both things within the hour: as a main skill it could not hold a crowd,
   and late on a 고대병기 "just melted". 0.170: the pierce from the start,
   32 a hit and +8% a stack — 80 rising to 144, about 독성폭발's ten stacks
-  (~143), over a lone enemy's 드론 (125) and 타격 (110). It should stay the
-  best on one enemy, by a little, not by twice.
+  (~143), over a lone enemy's 드론 (125) and 타격 (110). Still far too
+  strong, the user said the same hour ("너프 많이"). 0.171: 22 a hit, +5% a
+  stack, the pierce 40% (75% at the 2차) — 55 rising to 82, under 타격 on
+  paper. The lesson: a beam lands every hit and never waits on a target,
+  a flight or an overkill, so paper parity with the other skills is well
+  over them in play; tune it by how fast a 고대병기 falls, not by the table.
   `BALANCE.attackCoeff.beam` is 0.4 — at 2.5 hits a second that is a
   weapon's attack once a second, as for the rest. 보유 효과:
   `critMultiplier` (+0.25 on what a crit is worth, a `HeldSkillBonus` key,

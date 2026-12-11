@@ -15,6 +15,28 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.171',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '광선 하향: 피해 32 → 22, 집속 1중첩당 피해 +8% → +5% (최대 +80% → +50%).',
+        '광선 관통: 지나간 다른 적이 받는 피해 50% → 40%, 2차 각성 100% → 75%.',
+      ],
+      en: [
+        'Beam toned down: damage 32 → 22, and each stack of Focus +8% → +5% damage (up to +80% → +50%).',
+        'Beam’s pierce: the other enemies in it take 50% → 40% of the damage, 100% → 75% at the second awakening.',
+      ],
+      ja: [
+        '光線の下方修正：ダメージ 32 → 22、集束 1 重あたりのダメージ +8% → +5%（最大 +80% → +50%）。',
+        '光線の貫通：その中にいるほかの敵が受けるダメージ 50% → 40%、2次覚醒では 100% → 75%。',
+      ],
+      zh: [
+        '光束削弱：伤害 32 → 22，每层聚焦的伤害 +8% → +5%（最多 +80% → +50%）。',
+        '光束的穿透：其中的其他敌人受到的伤害 50% → 40%，二次觉醒时 100% → 75%。',
+      ],
+    },
+  },
+  {
     version: '0.170',
     date: '2026-12-11',
     changes: {

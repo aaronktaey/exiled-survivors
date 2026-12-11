@@ -1507,13 +1507,18 @@ export const POISON_NOVA = {
  *
  * 0.170 also took the top down (the user: a 고대병기 just melted late on):
  * +8% a stack for +80%, +10% for +100% before, and 32 a hit for 40.
+ *
+ * 0.171 (the user: still far too strong, "너프 많이"): +5% a stack for +50%,
+ * 22 a hit, and what the beam runs through takes 40% (75% at the 2차 각성;
+ * 50% and 100% before). On paper it had only matched the other skills —
+ * but a beam never misses and never waits, so it has to sit under them there.
  */
 export const BEAM = {
-  rampPerStack: 0.08,
+  rampPerStack: 0.05,
   maxStacks: 10,
   leash: 1.15,
   carryShare: 0.5,
-  pierce: { width: 18, damageShare: 0.5, awakened: { width: 30, damageShare: 1 } },
+  pierce: { width: 18, damageShare: 0.4, awakened: { width: 30, damageShare: 0.75 } },
 } as const;
 
 /** The instant arc 연쇄번개 draws as it walks through a crowd. */
@@ -1985,12 +1990,12 @@ export const SKILL_BASE: Record<SkillId, SkillBaseStats> = {
     droneCount: 0,
   },
   // 광선 (0.167): attackSpeed is how often the beam hurts what it is on,
-  // `range` how far it takes an enemy. 80 a second on a new enemy and 144
-  // once BEAM's stacks are full (0.170; 100 and 200 before) — about what
-  // 독성폭발 does at ten stacks (~143), over a lone enemy's 드론 (125) and
-  // 타격 (110), with half of it on whatever else the beam passes through.
+  // `range` how far it takes an enemy. 55 a second on a new enemy and 82
+  // once BEAM's stacks are full (0.171; 80 and 144 in 0.170, 100 and 200 in
+  // 0.167) — under 타격 (110) and a lone enemy's 드론 (125) on paper, on
+  // purpose: it lands every hit, with a share on whatever else it passes through.
   beam: {
-    damage: 32,
+    damage: 22,
     attackSpeed: 2.5,
     range: 200,
     projectileSpeed: 0,
