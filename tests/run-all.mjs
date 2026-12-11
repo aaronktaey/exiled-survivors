@@ -44,6 +44,9 @@ const ensureChrome = async (worker) => {
     '--no-first-run',
     '--no-default-browser-check',
     '--mute-audio',
+    // HEADLESS=1: no window at all (the user's ask, 0.164 — a Chrome must not
+    // come up on a desk where it should not be seen).
+    ...(process.env.HEADLESS ? ['--headless=new'] : []),
     '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding',
     '--disable-backgrounding-occluded-windows',

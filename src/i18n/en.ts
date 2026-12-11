@@ -1264,7 +1264,7 @@ export const en: Strings = {
         {
           title: 'Magnet',
           lines: [
-            '{magnetChance} of the time off any kill, raised by nothing, like the White Mango. Picking it up collects every item and XP gem on the map at once. What you might save for later — White Mangos, Magnets, potions and altars — stays where it lies.',
+            '{magnetChance} of the time off any kill, raised by nothing, like the White Mango. Picking it up collects every item and XP gem on the map at once. What you might save for later — White Mangos, Magnets, potions and altars — stays where it lies. Once all {subSkillsMax} support skills are at max level, skills stay too (a Random Skill is still collected).',
           ],
         },
         {

@@ -116,6 +116,16 @@ loads nothing), waiting for the game rather than a fixed time. It closes the
 Chromes when it is done (`KEEP_CHROME=1` to keep them for a look). The full
 set takes about six minutes. One suite on its own: `node run-all.mjs test-gear`.
 
+**Run it with `HEADLESS=1` (0.164, the user's word): no Chrome window may come
+up on the user's screen** — they work on this where it should not be seen.
+Headless Chrome runs the whole set (WebGL and all). On the user's Mac also
+pass `CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`
+(the default path is the Windows one). The same goes for the live check after
+a deploy: read `version.json` with curl, do not open a browser.
+test-enemies' "a crowd of 일반 settles" sits on its threshold (11–15% against
+12%) and failed two runs in three on unchanged code that day, headless —
+not looked into yet; rerun before reading it as a regression.
+
 ### Writing checks that hold up
 
 - **Never hard-code a tuned number.** Read it off `window.config` in the page.
@@ -1032,7 +1042,11 @@ Read `git log` for what changed and when. What is not in the log:
   `CombatSystem.collectEverything`, which runs each gem and item through its
   own touch handler there and then — a pull over time was stalled by a
   level-up's popup (0.53–0.55). Left on the ground on purpose, as things a
-  survivor may save: 하얀 망고, 자석, 포션, 제단. The flight you see is a
+  survivor may save: 하얀 망고, 자석, 포션, 제단 — and, since 0.164 (the
+  user's rule), the 스킬 once the three 보조 스킬 are all at their top
+  (`GameScene.subSkillsMaxed`, the `magnetTakesSkills` hook: a 스킬 is then
+  only a potion's heal; the main skill is not asked about, and a 무작위 스킬
+  is always taken). The flight you see is a
   picture (`flyIn`, `MAGNET.flyMs`), not the items. A new drop group goes in
   the `take` list there, or in the left-alone list in the comment.
 - **Enemy health steps by tiers, not a late wall (0.66).** `enemyHpScaleAt`

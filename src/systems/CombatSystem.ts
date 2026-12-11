@@ -86,6 +86,12 @@ export interface CombatHooks {
   readonly dropScale: () => number;
   /** What the held skills multiply the 체력 포션's chance by (0.122: 독성폭발's 보유 효과). */
   readonly potionScale?: () => number;
+  /**
+   * Whether a 자석 takes the 스킬 on the ground (0.164, the user's rule):
+   * not once the three 보조 스킬 are all at their top — a 스킬 then is only
+   * a potion's heal, and is left to be walked to when it is wanted.
+   */
+  readonly magnetTakesSkills?: () => boolean;
   /** Health the run's 포션 회복량 파편 add to a potion (0.140). */
   readonly potionHeal?: () => number;
   /**
@@ -358,7 +364,9 @@ export class CombatSystem {
    * A 자석: every XP gem and every item on the map is picked up at once, the
    * way walking over it would — so nothing can hold it up halfway, a
    * level-up included. What a survivor might be keeping for later is left
-   * where it lies: the 하얀 망고, another 자석, a 포션 and the 제단. What it
+   * where it lies: the 하얀 망고, another 자석, a 포션 and the 제단 — and,
+   * once the 보조 스킬 are all at their top, the 스킬 (`magnetTakesSkills`;
+   * a 무작위 스킬 is taken all the same). What it
    * took is then seen flying in, which is only a picture. Public so a test can.
    */
   public collectEverything(): void {
@@ -382,7 +390,9 @@ export class CombatSystem {
       }
     };
     take(this.gems, this.onGemTouch);
-    take(this.skillDrops, this.onSkillTouch);
+    if (this.hooks.magnetTakesSkills?.() ?? true) {
+      take(this.skillDrops, this.onSkillTouch);
+    }
     take(this.gearDrops, this.onGearTouch);
     take(this.orbDrops, this.onOrbTouch);
     take(this.boneDrops, this.onBoneTouch);

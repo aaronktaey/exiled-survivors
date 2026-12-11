@@ -93,7 +93,12 @@ await reload();
 const graced = await ev(`(() => ({ points: window.passives.value.points, resealed: JSON.parse(localStorage.getItem('${TREE}'))._s !== undefined,
   grace: window.config.SEAL.graceUntil > Date.now() }))()`);
 const graceOffered = await loadOffered();
-check('while the grace lasts, records from before the seal are taken', graced.grace && graced.points === 2 && graceOffered === true, JSON.stringify(graced));
+// The grace ended on SEAL.graceUntil (2026-11-19): since then the same records
+// are refused at boot — the tree starts over, no run is offered.
+const fullPoints = await ev('window.config.PASSIVE_POINTS');
+check(graced.grace ? 'while the grace lasts, records from before the seal are taken' : 'the grace over, records from before the seal are refused',
+  graced.grace ? graced.points === 2 && graceOffered === true : graced.points === fullPoints && graceOffered === false,
+  JSON.stringify({ ...graced, graceOffered }));
 check('and the tree is written back sealed at once', graced.resealed === true);
 const after = await ev(`(() => {
   localStorage.setItem('${SAVE}', ${JSON.stringify(JSON.stringify(legacyRun))});

@@ -417,6 +417,7 @@ export class GameScene extends Phaser.Scene {
         shardWeight: (stat) => (dailyRules.talentBanned(stat) ? 0 : (this.mods.passive.shardWeights[stat] ?? 1)),
         dropScale: () => this.boneBonus.dropScale,
         potionScale: () => this.heldBonus.potionChanceScale,
+        magnetTakesSkills: () => !this.subSkillsMaxed,
         potionHeal: () => this.shardBonus.potionHeal + this.gearBonus.potionHeal,
         cullThreshold: () => this.gearBonus.cullThreshold,
         shatter: () =>
@@ -1658,6 +1659,15 @@ export class GameScene extends Phaser.Scene {
   /** Every 보조 스킬 slot taken (SUB_SKILLS.max besides the main skill): no other skill can come in. */
   public get subSkillsFull(): boolean {
     return [...this.owned].filter((id) => id !== this.mainSkill).length >= SUB_SKILLS.max;
+  }
+
+  /**
+   * Every 보조 스킬 slot taken and each of them at its top (0.164): a 스킬
+   * picked up now is a potion's heal, so a 자석 leaves them on the ground.
+   */
+  public get subSkillsMaxed(): boolean {
+    const subs = [...this.owned].filter((id) => id !== this.mainSkill);
+    return subs.length >= SUB_SKILLS.max && subs.every((id) => this.maxed(id));
   }
 
   /** Whether a skill has taken every upgrade there is. */

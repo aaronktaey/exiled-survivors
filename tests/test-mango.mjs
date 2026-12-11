@@ -352,6 +352,46 @@ const filtered = await run(`
 check('switched off in the 필터, it lands but is not seen',
   filtered.active && filtered.visible === false && filtered.label === false, JSON.stringify(filtered));
 
+// 0.164: with the three 보조 스킬 all at their top a 스킬 is only a potion's
+// heal, so a 자석 leaves it lying; a 무작위 스킬 is taken either way.
+const skillPull = await run(`
+  const c = s.combat, p = s.player;
+  const def = (id) => s.weapons.find((w) => w.definition.id === id).definition;
+  // No popups: only what the 자석 takes is looked at.
+  const queue = s.queueChoice;
+  s.queueChoice = () => {};
+  const subs = Object.keys(window.config.SKILL_BASE).filter((id) => id !== s.mainSkill).slice(0, window.config.SUB_SKILLS.max);
+  subs.forEach((id) => s.acquire(id));
+  const clear = () => [c.skillDrops, c.randomSkillDrops].forEach((g) => g.getChildren().forEach((d) => d.active && d.collect()));
+  const lay = () => {
+    clear();
+    c.dropSkillAt(p.x + 900, p.y - 700, def(subs[0]));
+    c.dropSkillAt(p.x - 900, p.y + 700, def(s.mainSkill));
+    c.dropRandomSkillAt(p.x - 1000, p.y - 600);
+    c.collectEverything();
+    return { skills: c.skillDrops.countActive(true), random: c.randomSkillDrops.countActive(true) };
+  };
+  const out = { full: s.subSkillsFull, notYet: s.subSkillsMaxed };
+  out.below = lay();
+  // Two at the top and one not: still taken.
+  const top = (id) => { for (let i = 0; i < 300 && !s.maxed(id); i++) for (const u of def(id).upgrades) s.progression.apply(id, u); };
+  subs.slice(1).forEach(top);
+  out.twoMaxed = s.subSkillsMaxed;
+  out.two = lay();
+  top(subs[0]);
+  out.allMaxed = s.subSkillsMaxed;
+  out.top = lay();
+  clear();
+  s.queueChoice = queue;
+  return out;
+`);
+console.log('skill pull:', JSON.stringify(skillPull));
+check('a 자석 takes the 스킬 while a 보조 스킬 is short of its top',
+  skillPull.full && !skillPull.notYet && skillPull.below.skills === 0 && skillPull.below.random === 0 &&
+    !skillPull.twoMaxed && skillPull.two.skills === 0, JSON.stringify(skillPull));
+check('with all of them at their top it leaves the 스킬, and still takes a 무작위 스킬',
+  skillPull.allMaxed && skillPull.top.skills === 2 && skillPull.top.random === 0, JSON.stringify(skillPull.top));
+
 console.log('\n=== SUMMARY ===');
 const failed = results.filter((r) => !r.p);
 console.log(`${results.length - failed.length}/${results.length} passed`);

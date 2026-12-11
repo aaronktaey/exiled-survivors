@@ -15,6 +15,24 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.164',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '자석: 보조 스킬 3개가 모두 최대 레벨이면 바닥의 스킬은 끌어오지 않고 그대로 둡니다. 이때 스킬은 체력 포션 효과가 되므로, 필요할 때 직접 주울 수 있습니다. 하나라도 최대 레벨이 아니면 이전처럼 끌어옵니다. 무작위 스킬은 언제나 끌어옵니다.',
+      ],
+      en: [
+        'Magnet: once all 3 support skills are at max level, skills on the ground are left where they lie. A skill is a health potion’s heal by then, so you can walk to one when you need it. Until then they are collected as before. A Random Skill is always collected.',
+      ],
+      ja: [
+        '磁石：補助スキル3つがすべて最大レベルなら、地面のスキルは引き寄せずそのまま残します。そのときスキルは体力ポーションの効果になるので、必要なときに自分で拾えます。1つでも最大レベルでなければ、これまでどおり引き寄せます。ランダムスキルはいつでも引き寄せます。',
+      ],
+      zh: [
+        '磁铁：3个辅助技能全部满级后，不再吸取地上的技能，而是留在原地。此时技能等同于生命药水效果，需要时可以自己去拾取。只要有一个未满级，就和以前一样吸取。随机技能始终会被吸取。',
+      ],
+    },
+  },
+  {
     version: '0.163',
     date: '2026-11-02',
     changes: {
