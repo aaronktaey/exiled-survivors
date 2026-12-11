@@ -190,7 +190,6 @@ export function guideValues(): Record<string, string | number> {
     poisonNova: skillName('poisonNova'),
     beam: skillName('beam'),
     groundSlam: skillName('groundSlam'),
-    whirlwind: skillName('whirlwind'),
     subSkillsMax: SUB_SKILLS.max,
     choices: SKILL_PICK.choices,
     bossFirst: seconds(BOSS.firstMs),

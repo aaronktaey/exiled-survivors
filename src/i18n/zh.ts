@@ -139,7 +139,6 @@ export const zh: Strings = {
       poisonNova: '中毒每次叠加 {stacks} 层',
       beam: '光束照射的敌人死亡时，聚焦的 {beamCarry} 会转到下一个敌人身上',
       groundSlam: '被击晕的敌人受到的伤害提高 {slamAmp}',
-      whirlwind: '旋转每击杀一个敌人，下一次旋转提前 {whirlHaste}，最多 {whirlHasteMax}',
     },
     title2: '{skill} 二次觉醒！',
     card2: '二次觉醒 — {effect}',
@@ -154,7 +153,6 @@ export const zh: Strings = {
       poisonNova: '达到 {max} 层时层数清空并爆开：{max} 层的全部伤害一次性作用于周围范围内的敌人',
       beam: '光束变宽，被穿透的其他敌人也会受到 {beamPierce} 的伤害',
       groundSlam: '落点会再扩散一次冲击波，对 {slamWaveScale} 倍范围内的敌人造成 {slamWaveShare} 的伤害',
-      whirlwind: '旋转范围扩大到 {whirlReach} 倍，每第 {whirlClearEvery} 次旋转摧毁范围内的所有敌方投射物',
     },
   },
   tuning: {
@@ -455,7 +453,6 @@ export const zh: Strings = {
       '技能只要持有就有持有效果。例如持有火球，所有技能的效果范围都会变大。',
       '{beam}不会放开已经锁定的敌人。想换一个目标时，先走出射程再靠近。',
       '被{groundSlam}击中的敌人会短暂击晕，无法移动也无法射击。被包围时可以借此脱身。',
-      '{whirlwind}一次击中的敌人越多，这次旋转就越强。走进敌人聚集的地方。',
       '在标题画面的天赋中分配 {passivePoints} 点，想要的属性的天赋碎片会更常出现。',
       '主技能满级后，每次升级都可以选择天赋碎片，继续变强。',
       '靠近祭坛会召唤敌群。奇美拉祭坛的奇美拉分数为 ×{scoreChimera}。',
@@ -760,7 +757,6 @@ export const zh: Strings = {
       poisonNova: '毒性爆发',
       beam: '光束',
       groundSlam: '重击',
-      whirlwind: '回旋斩',
     },
     skillSummaries: {
       meleeStrike: '朝最近的敌人短促挥击，范围内的敌人一并命中。',
@@ -773,7 +769,6 @@ export const zh: Strings = {
       poisonNova: '以生存者为中心爆发出环状毒圈，对触及的所有敌人造成伤害并叠加中毒。每层中毒每秒造成伤害，再次命中时整个中毒时间会重新计算。越是久留身边的敌人，毒积得越多。',
       beam: '对最近的一个敌人持续照射光束。每次命中同一个敌人都会叠加聚焦，伤害每层增加 {beamStep}，最多 {beamMax}。该敌人死亡或离开射程后，会在下一个敌人身上重新叠加。光束会穿透敌人一直延伸到射程尽头，其中的其他敌人也会受到 {beamShare} 的伤害。',
       groundSlam: '缓慢而沉重地砸向脚下，对周围所有敌人造成伤害并击晕 {slamStun} 秒。中心最强，越靠边越弱，边缘为 {slamEdge}。击晕结束后的敌人 {slamRest} 秒内不会再次被击晕。',
-      whirlwind: '原地旋转一圈，斩击周围所有敌人。一次击中的每个敌人使这次旋转的伤害增加 {whirlStep}，最多 {whirlMax}。敌人越多越强。',
     },
     tags: {
       물리: '物理',

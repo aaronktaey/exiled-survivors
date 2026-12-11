@@ -33,7 +33,6 @@ export type SkillId =
   | 'poisonNova'
   | 'beam'
   | 'groundSlam'
-  | 'whirlwind';
 
 export interface SkillDefinition {
   readonly id: SkillId;
@@ -121,14 +120,6 @@ export const SKILLS: Record<SkillId, SkillDefinition> = {
     upgrades: ['damage', 'attackSpeed', 'range'],
     summary: '발밑을 느리고 무겁게 내려찍어 주변의 모든 적에게 피해를 주고 {slamStun}초 동안 기절시킵니다. 가운데에서 가장 강하고, 가장자리로 갈수록 약해져 끝에서는 {slamEdge}가 됩니다. 기절이 풀린 적은 {slamRest}초 동안 다시 기절하지 않습니다.',
   },
-  // 0.172: a spin all round, stronger the more enemies it catches.
-  whirlwind: {
-    id: 'whirlwind',
-    name: '회전베기',
-    tags: ['물리', '공격', '근접', '범위'],
-    upgrades: ['damage', 'attackSpeed', 'range'],
-    summary: '제자리에서 한 바퀴 돌며 주변의 모든 적을 벱니다. 한 번에 벤 적 하나마다 그 회전의 피해가 {whirlStep}씩, 최대 {whirlMax}까지 늘어납니다. 적이 많을수록 강합니다.',
-  },
 };
 
 /**
@@ -147,7 +138,6 @@ export const DROPPABLE_SKILLS: readonly SkillDefinition[] = [
   SKILLS.poisonNova,
   SKILLS.beam,
   SKILLS.groundSlam,
-  SKILLS.whirlwind,
 ];
 
 export const ALL_SKILLS: readonly SkillDefinition[] = Object.values(SKILLS);

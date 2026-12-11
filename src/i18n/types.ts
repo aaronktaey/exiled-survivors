@@ -235,8 +235,6 @@ export interface Strings {
       readonly beam: string;
       /** {slamAmp} */
       readonly groundSlam: string;
-      /** {whirlHaste} {whirlHasteMax} */
-      readonly whirlwind: string;
     };
     /** 2차 각성 (SKILL_MASTERY.second): its banner, its card line, and one line a skill. */
     readonly title2: string;
@@ -256,8 +254,6 @@ export interface Strings {
       readonly beam: string;
       /** {slamWaveScale} {slamWaveShare} */
       readonly groundSlam: string;
-      /** {whirlReach} {whirlClearEvery} */
-      readonly whirlwind: string;
     };
   };
   /** 밸런스: the admin's dial panel. */

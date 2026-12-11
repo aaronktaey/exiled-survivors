@@ -109,7 +109,7 @@ export class SkillPickScene extends Phaser.Scene {
     // picture over its words lays them side by side instead.
     const count = this.payload.options.length;
     const usable = width - SIDE_MARGIN * 2;
-    // Past nine cards (0.172: eleven skills) a fourth row left a phone lying
+    // Past nine cards (0.172: ten skills) a fourth row left a phone lying
     // down with cards too short for their three lines, so a screen wide
     // enough takes more across instead — as many as keep it to three rows.
     const across = Math.max(3, Math.ceil(count / 3));

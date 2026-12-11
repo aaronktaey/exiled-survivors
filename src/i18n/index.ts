@@ -21,7 +21,6 @@ import {
   POISON_NOVA,
   BEAM,
   GROUND_SLAM,
-  WHIRLWIND,
 } from '@/config';
 import { en } from '@/i18n/en';
 import { ja } from '@/i18n/ja';
@@ -148,8 +147,6 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
           beamPierce: pct(BEAM.pierce.awakened.damageShare),
           slamWaveScale: GROUND_SLAM.aftershock.radiusScale,
           slamWaveShare: pct(GROUND_SLAM.aftershock.damageShare),
-          whirlReach: WHIRLWIND.reachScale,
-          whirlClearEvery: WHIRLWIND.shotClearEvery,
         })
       : '';
   }
@@ -170,8 +167,6 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
     stacks: POISON_NOVA.stacksPerHitAwakened,
     beamCarry: pct(BEAM.carryShare),
     slamAmp: pct(GROUND_SLAM.stunAmplify),
-    whirlHaste: pct(WHIRLWIND.hastePerKill),
-    whirlHasteMax: pct(WHIRLWIND.hasteMax),
   });
 }
 
@@ -228,7 +223,7 @@ export function heldBonusText(id: SkillId): string {
 }
 
 export function skillSummary(id: SkillId): string {
-  // 광선's numbers are BEAM's (0.167), 내려찍기's and 회전베기's their own tables' (0.172);
+  // 광선's numbers are BEAM's (0.167), 내려찍기's GROUND_SLAM's (0.172);
   // the other summaries carry none to fill.
   return fill(t().names?.skillSummaries?.[id] ?? SKILLS[id].summary, {
     beamStep: `${Math.round(BEAM.rampPerStack * 100)}%`,
@@ -237,8 +232,6 @@ export function skillSummary(id: SkillId): string {
     slamStun: GROUND_SLAM.stunMs / 1000,
     slamRest: GROUND_SLAM.stunRestMs / 1000,
     slamEdge: `${Math.round(GROUND_SLAM.edgeShare * 100)}%`,
-    whirlStep: `${Math.round(WHIRLWIND.perEnemy * 100)}%`,
-    whirlMax: `+${Math.round(WHIRLWIND.perEnemy * WHIRLWIND.maxEnemies * 100)}%`,
   });
 }
 

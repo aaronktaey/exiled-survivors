@@ -695,6 +695,14 @@ const slamRules = await run(`
   cast();
   out.waited = slam.slams === before;
 
+  // A 우두머리 is stunned only a share of the time.
+  s.spawner.clear();
+  const boss = put(40, 0, 'boss');
+  cast();
+  out.bossStunned = boss.isStunned;
+  for (let t = 0; t < G.stunMs * G.bossStunShare + 50; t += 50) boss.update(0, 50);
+  out.bossFree = !boss.isStunned && !boss.isFrozen && G.bossStunShare < 1;
+
   // A 키메라 is struck but never stunned.
   s.spawner.clear();
   const chimera = put(30, 0, 'chimera');
@@ -761,6 +769,7 @@ check('what it strikes is stunned for stunMs — still, and no weaker for it wit
   slamRules.stunned && slamRules.spared && slamRules.plainAmp === 0 && slamRules.woreOff, JSON.stringify(slamRules));
 check('fresh out of a stun it cannot be stunned again until stunRestMs has passed', slamRules.rested && slamRules.again, `rested ${slamRules.rested}, again ${slamRules.again}`);
 check('with no enemy in reach it waits', slamRules.waited);
+check('a 우두머리 is stunned for only bossStunShare of it', slamRules.bossStunned && slamRules.bossFree, `stunned ${slamRules.bossStunned}, free ${slamRules.bossFree}`);
 check('a 키메라 is hurt but never stunned', slamRules.chimeraHurt && !slamRules.chimeraStunned);
 check('awakened, a stunned enemy takes stunAmplify more from the next hit, not from the blow itself',
   slamRules.blow === slamRules.damage && slamRules.amp === slamRules.ampShare && slamRules.ampHit === slamRules.ampWant,
@@ -781,155 +790,6 @@ const slamLive = await run(`
   return out;
 `);
 check('and in a run it lands on what stands round the survivor', slamLive.slams >= 2 && slamLive.hurt && slamLive.gone, JSON.stringify(slamLive));
-
-// --- 9d. 회전베기 (0.172): all round, stronger with every enemy the spin catches ---
-const whirlRules = await run(`
-  const C = window.config, W = C.WHIRLWIND, p = s.player;
-  s.spawner.clear();
-  s.choosing = false;
-  const crit = C.PLAYER.critChance;
-  C.PLAYER.critChance = 0;
-  const addXp = s.progression.addXp;
-  s.progression.addXp = () => {};
-  p.setInvulnerable(true);
-  if (!s.owned.has('whirlwind')) s.acquire('whirlwind');
-  const all = s.weapons.slice();
-  const whirl = s.weapons.find((w) => w.definition.id === 'whirlwind');
-  const range = s.progression.rangeFor('whirlwind');
-  const ctx = { origin: p, enemies: s.spawner.group, damage: 10, cooldownMs: 1000, range, hit: s.hitFor('whirlwind'),
-                mastered: false, masteredTwice: false, enemyShots: s.combat.enemyShots, repeatChance: 0 };
-  const put = (dx, dy = 0, kind = 'brute') => { const e = s.spawner.group.get(p.x + dx, p.y + dy); e.spawn(p.x + dx, p.y + dy, p, kind, s.spawner.hooks); return e; };
-  const cast = (c = ctx) => { whirl.castNow(); whirl.update(16, c); };
-  const out = {};
-
-  // One enemy: the hit and one enemy's worth more. Three, on every side: three's worth, each.
-  const lone = put(20);
-  const r = lone.shownRadius;
-  const beyond = put(range + r + 40);
-  cast();
-  out.one = lone.maxHp - lone.hp;
-  out.oneWant = Math.round(ctx.damage * (1 + W.perEnemy));
-  out.beyond = beyond.maxHp - beyond.hp;
-  s.spawner.clear();
-  const three = [put(25), put(-25), put(0, 25)];
-  cast();
-  out.three = three.map((e) => e.maxHp - e.hp);
-  out.threeWant = Math.round(ctx.damage * (1 + W.perEnemy * 3));
-  // A crowd past the cap counts only maxEnemies.
-  s.spawner.clear();
-  const crowd = [];
-  for (let i = 0; i < W.maxEnemies + 4; i++) {
-    const a = (i / (W.maxEnemies + 4)) * Math.PI * 2;
-    crowd.push(put(Math.cos(a) * 30, Math.sin(a) * 30));
-  }
-  cast();
-  out.caught = whirl.lastCaught;
-  out.crowdSize = crowd.length;
-  out.crowd = crowd[0].maxHp - crowd[0].hp;
-  out.crowdWant = Math.round(ctx.damage * (1 + W.perEnemy * W.maxEnemies));
-  out.crowdAll = crowd.every((e) => e.maxHp - e.hp === out.crowd);
-  // No enemy in reach: it waits.
-  s.spawner.clear();
-  const before = whirl.spins;
-  put(range + 200);
-  cast();
-  out.waited = whirl.spins === before;
-
-  // 각성: each kill of a spin brings the next sooner — none without it, hasteMax at most.
-  const doomed = (n) => { s.spawner.clear(); for (let i = 0; i < n; i++) { const e = put(20 + i, i % 2 ? 20 : -20); e.hp = 1; } };
-  doomed(2);
-  cast();
-  out.plainHaste = whirl.haste;
-  doomed(2);
-  cast({ ...ctx, mastered: true });
-  out.haste = whirl.haste;
-  out.hasteWant = Math.min(W.hasteMax, 2 * W.hastePerKill);
-  const many = Math.ceil(W.hasteMax / W.hastePerKill) + 2;
-  doomed(many);
-  cast({ ...ctx, mastered: true });
-  out.hasteTop = whirl.haste;
-  out.hasteMax = W.hasteMax;
-  // And the wait really is shorter: a spin comes before the full cooldown is up.
-  s.spawner.clear();
-  put(20);
-  const spins = whirl.spins;
-  whirl.sinceSpinMs = 0;
-  whirl.update(ctx.cooldownMs * (1 - W.hasteMax) + 1, { ...ctx, mastered: true });
-  out.sooner = whirl.spins === spins + 1;
-
-  // 2차 각성: it reaches further, and every shotClearEvery-th spin strikes down the shots inside it.
-  s.spawner.clear();
-  const far = put(range * (1 + W.reachScale) / 2 + r);
-  cast();
-  out.farPlain = far.maxHp - far.hp;
-  cast({ ...ctx, masteredTwice: true });
-  out.farTwice = far.maxHp - far.hp;
-  const spec = { ...C.ENEMY_KINDS.shooter.shot, speed: 1, lifespanMs: 60000 };
-  const bolt = (dx) => { const b = s.combat.enemyShots.get(p.x + dx, p.y); b.fire(p.x + dx, p.y, 0, spec); return b; };
-  const inside = bolt(30), outside = bolt(range * W.reachScale + 80);
-  whirl.spins = 0; whirl.strikes = 0;
-  const cleared = [];
-  for (let i = 0; i < W.shotClearEvery; i++) { cast({ ...ctx, masteredTwice: true }); cleared.push(!inside.active); }
-  out.cleared = cleared;
-  out.clearEvery = W.shotClearEvery;
-  out.outsideLeft = outside.active;
-  out.strikes = whirl.strikes;
-  outside.despawn();
-  const kept = bolt(30);
-  whirl.spins = 0;
-  for (let i = 0; i < W.shotClearEvery; i++) cast();
-  out.plainKept = kept.active;
-  kept.despawn();
-
-  // 보유 효과: every area wider.
-  out.area = s.heldBonus.areaScale;
-  out.areaWant = C.heldBonusFor([...s.owned].filter((id) => id !== 'whirlwind')).areaScale * C.SKILL_HELD_BONUS.whirlwind.areaScale;
-
-  // Left spinning in a ring of enemies for a picture.
-  s.spawner.clear();
-  s.weapons.splice(0, s.weapons.length, whirl);
-  whirl.haste = 0;
-  window.__whirl = whirl;
-  window.__whirlSpins = whirl.spins;
-  window.__whirlMarks = [0, 1, 2, 3, 4, 5].map((i) => put(Math.cos(i) * 40, Math.sin(i) * 40));
-  window.__whirlRestore = () => {
-    s.weapons.splice(0, s.weapons.length, ...all.filter((w) => w !== whirl));
-    s.owned.delete('whirlwind');
-    s.heldBonus = C.heldBonusFor(s.owned);
-    p.applyHeld(s.heldBonus);
-    s.progression.addXp = addXp; C.PLAYER.critChance = crit; s.spawner.clear();
-  };
-  return out;
-`);
-check('회전베기: one enemy takes the hit and one enemy’s worth more; one out of reach nothing',
-  whirlRules.one === whirlRules.oneWant && whirlRules.beyond === 0, `${whirlRules.one} of ${whirlRules.oneWant}, beyond ${whirlRules.beyond}`);
-check('three on every side each take three enemies’ worth more',
-  whirlRules.three.every((d) => d === whirlRules.threeWant) && whirlRules.threeWant > whirlRules.oneWant, `${whirlRules.three} of ${whirlRules.threeWant}`);
-check('a crowd past the cap is all hit, but counts only maxEnemies',
-  whirlRules.caught === whirlRules.crowdSize && whirlRules.crowd === whirlRules.crowdWant && whirlRules.crowdAll,
-  `${whirlRules.caught} caught, ${whirlRules.crowd} of ${whirlRules.crowdWant}`);
-check('with no enemy in reach it waits', whirlRules.waited);
-check('awakened, each kill of a spin brings the next sooner, up to hasteMax — and not at all without it',
-  whirlRules.plainHaste === 0 && Math.abs(whirlRules.haste - whirlRules.hasteWant) < 1e-9 && whirlRules.haste > 0 &&
-  Math.abs(whirlRules.hasteTop - whirlRules.hasteMax) < 1e-9 && whirlRules.sooner,
-  `plain ${whirlRules.plainHaste}, two kills ${whirlRules.haste}, top ${whirlRules.hasteTop}, sooner ${whirlRules.sooner}`);
-check('awakened twice it reaches further',
-  whirlRules.farPlain === 0 && whirlRules.farTwice > 0, `plain ${whirlRules.farPlain}, twice ${whirlRules.farTwice}`);
-check('and every shotClearEvery-th spin strikes down the shots inside it — only those, and only awakened twice',
-  whirlRules.cleared.slice(0, -1).every((gone) => !gone) && whirlRules.cleared.at(-1) === true &&
-  whirlRules.outsideLeft && whirlRules.strikes === 1 && whirlRules.plainKept,
-  `${JSON.stringify(whirlRules.cleared)}, outside left ${whirlRules.outsideLeft}, ${whirlRules.strikes} struck, plain kept ${whirlRules.plainKept}`);
-check('holding it widens every area',
-  Math.abs(whirlRules.area - whirlRules.areaWant) < 1e-9 && whirlRules.area > 1, `×${whirlRules.area}`);
-await cdp.until(`window.__whirl.spins >= window.__whirlSpins + 2`, 8000, 10);
-await shot('skills-09d-whirlwind');
-const whirlLive = await run(`
-  const out = { spun: window.__whirl.spins - window.__whirlSpins, hurt: window.__whirlMarks.some((e) => !e.active || e.hp < e.maxHp) };
-  window.__whirlRestore();
-  out.gone = !s.owned.has('whirlwind');
-  return out;
-`);
-check('and in a run it spins on what stands round the survivor', whirlLive.spun >= 2 && whirlLive.hurt && whirlLive.gone, JSON.stringify(whirlLive));
 
 // --- 0.136: a held run holds the enemies too — no volley stored up behind a card ---
 const heldRun = await cdp.evaluate(`(() => {

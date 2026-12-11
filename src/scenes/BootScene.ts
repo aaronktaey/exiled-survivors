@@ -17,7 +17,6 @@ import {
   POISON_NOVA_FX,
   BEAM_FX,
   GROUND_SLAM_FX,
-  WHIRLWIND_FX,
   gearTexture,
   SKILL_PICK,
   RANKING,
@@ -116,7 +115,6 @@ export class BootScene extends Phaser.Scene {
     this.createPoisonNovaIcon();
     this.createBeamIcon();
     this.createGroundSlamIcon();
-    this.createWhirlwindIcon();
     this.createStrikeIcon();
     this.createTrophyTexture();
     this.createWebIcon();
@@ -1831,37 +1829,6 @@ export class BootScene extends Phaser.Scene {
     graphics.fillStyle(0xc0c6d0, 1).fillRect(10, 14, 12, 7);
     graphics.fillStyle(fx.color, 1).fillRect(10, 19, 12, 2);
     graphics.lineStyle(1, 0x24170e, 1).strokeRect(10, 14, 12, 7);
-    graphics.generateTexture(key, size, size);
-    graphics.destroy();
-  }
-
-  /** 회전베기 (0.172): two blade trails chasing each other round the badge. */
-  private createWhirlwindIcon(): void {
-    const key = SKILL_ICONS.whirlwind?.key;
-    if (!key || this.textures.exists(key)) {
-      return;
-    }
-
-    const size = 32;
-    const c = size / 2;
-    const fx = WHIRLWIND_FX;
-    const graphics = this.add.graphics();
-    graphics.fillStyle(0x0e2426, 1);
-    graphics.fillCircle(c, c, size * 0.47);
-    graphics.lineStyle(2, fx.color, 1);
-    graphics.strokeCircle(c, c, size * 0.42);
-    // Each trail: an arc thick at its leading end, thinning behind it.
-    for (const start of [-Math.PI * 0.15, Math.PI * 0.85]) {
-      for (let i = 0; i < 6; i++) {
-        const from = start + (i / 6) * Math.PI * 0.8;
-        const to = start + ((i + 1) / 6) * Math.PI * 0.8 + 0.02;
-        graphics.lineStyle(1 + i * 0.7, i >= 4 ? fx.core : fx.color, 0.45 + i * 0.11);
-        graphics.beginPath();
-        graphics.arc(c, c, 8.5, from, to, false);
-        graphics.strokePath();
-      }
-    }
-    graphics.fillStyle(fx.core, 1).fillCircle(c, c, 2);
     graphics.generateTexture(key, size, size);
     graphics.destroy();
   }

@@ -37,7 +37,8 @@ function gapTo(enemy: Enemy, x: number, y: number): number {
  * Everything whose drawn edge is within the skill's range takes the hit —
  * whole at the middle, falling evenly to `GROUND_SLAM.edgeShare` of it at
  * the rim — and is 기절 for `stunMs` (Enemy.stun; a 키메라 shrugs it off,
- * and so does one stunned within the last `stunRestMs`).
+ * and so does one stunned within the last `stunRestMs`; a 우두머리 is held
+ * only `bossStunShare` of it).
  *
  * 각성: a 기절 enemy takes `stunAmplify` more from every hit while it lasts
  * (the blow that stuns it lands first, so not from that one). 2차 각성:
@@ -136,7 +137,9 @@ export class GroundSlam implements Weapon {
       const lives = enemy.lives;
       context.hit(enemy, context.damage * (1 - (1 - GROUND_SLAM.edgeShare) * away));
       if (enemy.active && enemy.lives === lives) {
-        enemy.stun(GROUND_SLAM.stunMs, context.mastered ? GROUND_SLAM.stunAmplify : 0, GROUND_SLAM.stunRestMs);
+        // A 우두머리 is held a share of the time.
+        const stunMs = GROUND_SLAM.stunMs * (enemy.isBoss ? GROUND_SLAM.bossStunShare : 1);
+        enemy.stun(stunMs, context.mastered ? GROUND_SLAM.stunAmplify : 0, GROUND_SLAM.stunRestMs);
       }
     }
 

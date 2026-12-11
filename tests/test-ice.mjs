@@ -284,7 +284,7 @@ check('and the next spear reaches one enemy further', struck(deeper.hp, 3, deepe
 // --- 10. it joins the same drop roll as the rest ---
 const rate = await run(`
   const seen = {};
-  // Enough rolls that an even share stands clear of its own spread with eleven skills (0.172).
+  // Enough rolls that an even share stands clear of its own spread as the pool grows (0.172).
   const N = 450000;
   let drops = 0;
   for (let i = 0; i < N; i++) {

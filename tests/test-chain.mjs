@@ -198,7 +198,8 @@ check('one more chain reaches one more enemy',
 // --- 10. both skills share the one 3% roll ---
 const rate = await run(`
   const seen = { fireball: 0, chainLightning: 0 };
-  const N = 90000;
+  // Enough rolls that two skills' shares stand clear of their own spread as the pool grows (0.172).
+  const N = 900000;
   let drops = 0;
   for (let i = 0; i < N; i++) {
     const d = s.rollSkillDrop();

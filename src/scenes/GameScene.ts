@@ -147,7 +147,6 @@ import {
   PoisonNova,
   Beam,
   GroundSlam,
-  Whirlwind,
   ThunderStrike,
   UNSPUN_SKILL,
   type SkillDefinition,
@@ -156,8 +155,8 @@ import {
 } from '@/weapons';
 
 /** How each skill turns into the weapon that runs it. */
-/** The skills whose `range` is the area they hit: 타격's swing, 독성폭발's ring, 내려찍기's blow, 회전베기's spin. */
-const AREA_RANGED: ReadonlySet<SkillId> = new Set(['meleeStrike', 'poisonNova', 'groundSlam', 'whirlwind']);
+/** The skills whose `range` is the area they hit: 타격's swing, 독성폭발's ring, 내려찍기's blow. */
+const AREA_RANGED: ReadonlySet<SkillId> = new Set(['meleeStrike', 'poisonNova', 'groundSlam']);
 
 const WEAPONS: Record<SkillId, (scene: Phaser.Scene) => Weapon> = {
   meleeStrike: (scene) => new MeleeStrike(scene),
@@ -169,7 +168,6 @@ const WEAPONS: Record<SkillId, (scene: Phaser.Scene) => Weapon> = {
   poisonNova: (scene) => new PoisonNova(scene),
   beam: (scene) => new Beam(scene),
   groundSlam: (scene) => new GroundSlam(scene),
-  whirlwind: (scene) => new Whirlwind(scene),
   thunderStrike: (scene) => new ThunderStrike(scene),
 };
 

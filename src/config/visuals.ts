@@ -314,9 +314,8 @@ export const SKILL_ICONS: Record<string, { readonly pixel?: PixelIconId; readonl
   poisonNova: { key: 'tex-skill-poisonNova' },
   // Drawn at boot: a ray out of a lens (0.167).
   beam: { key: 'tex-skill-beam' },
-  // Drawn at boot (0.172): a hammer coming down on cracked ground, and a blade's trail going round.
+  // Drawn at boot (0.172): a hammer come down on cracked ground.
   groundSlam: { key: 'tex-skill-groundSlam' },
-  whirlwind: { key: 'tex-skill-whirlwind' },
 };
 
 /** How big a skill icon is drawn, on the ground and on a card. */
@@ -1082,9 +1081,8 @@ export const PLAYER_LOOK: {
     poisonNova: { robe: 0x3a5a22, trim: 0x9be35a, hood: 0x22361a, prop: 'orb', glow: 0x9be35a },
     // 0.167: a seer in white and rose, a rod that throws the ray.
     beam: { robe: 0xe6dfe9, trim: 0xff6fb5, hood: 0xb9a9c4, prop: 'rod', glow: 0xff8fc8 },
-    // 0.172: a quarryman in earth brown with a maul, and a duelist in teal with a pale blade.
+    // 0.172: a quarryman in earth brown with a maul.
     groundSlam: { robe: 0x6b4a2e, trim: 0xe0a050, hood: 0x3d2a1a, prop: 'hammer', glow: 0xffc46b },
-    whirlwind: { robe: 0x1f5a5e, trim: 0xd8f2ee, hood: 0x143a3d, prop: 'sword', glow: 0xbff5ee },
   },
 };
 
@@ -1188,23 +1186,6 @@ export const GROUND_SLAM_FX = {
   starColor: 0xffe066,
   starSize: 2.2,
   starTurnMs: 700,
-} as const;
-
-/**
- * 회전베기 (0.172): a blade's trail sweeping the whole circle over
- * `spinMs`, `trail` radians of it lit behind the edge, fading for `fadeMs`.
- * It grows brighter with the enemies the spin caught (`alpha` → `alphaFull`).
- */
-export const WHIRLWIND_FX = {
-  color: 0xbff5ee,
-  core: 0xffffff,
-  spinMs: 180,
-  fadeMs: 140,
-  trail: Math.PI * 1.1,
-  width: 0.34,
-  alpha: 0.3,
-  alphaFull: 0.6,
-  edgeWidth: 2,
 } as const;
 
 /** 독성폭발's ring and the bubble over a poisoned enemy (0.122). */

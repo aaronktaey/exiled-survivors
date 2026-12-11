@@ -32,7 +32,6 @@ export const BALANCE = {
     poisonNova: 1,
     beam: 1,
     groundSlam: 1,
-    whirlwind: 1,
   } as Record<SkillId, number>,
   /**
    * 무기 공격력 계수 (0.122, the user's ask): how much of the weapon's attack
@@ -51,10 +50,9 @@ export const BALANCE = {
     // 광선 ticks 2.5 times a second: 0.4 of the attack a tick is what a
     // once-a-second skill takes of it in the same second (0.167).
     beam: 0.4,
-    // 0.172: both melee skills take what 타격 does of a weapon's attack in a
-    // second (its 0.61 swings) — 내려찍기 lands 0.4 times a second, 회전베기 once.
+    // 0.172: what 타격 takes of a weapon's attack in a second (its 0.61
+    // swings) — 내려찍기 lands 0.4 times a second.
     groundSlam: 1.5,
-    whirlwind: 0.6,
   } as Record<SkillId, number>,
 };
 
@@ -1425,7 +1423,6 @@ export const SKILL_HELD_BONUS: Record<SkillId, HeldSkillBonus> = {
   poisonNova: { potionChanceScale: 1.1 },
   beam: { critMultiplier: 0.25 },
   groundSlam: { shotDamageScale: 0.9 },
-  whirlwind: { areaScale: 1.1 },
 };
 
 /** Every 보유 효과 of the skills held, folded: points added, scales multiplied. */
@@ -1536,39 +1533,24 @@ export const BEAM = {
  * 내려찍기 (0.172): a slow, heavy blow on the ground under the survivor.
  * Everything within the skill's range (to its drawn edge) takes the hit —
  * whole at the middle, falling evenly to `edgeShare` of it at the rim — and
- * is 기절 for `stunMs` (Enemy.stun: no step, no shot; a 키메라 shrugs it
- * off), and cannot be again until `stunRestMs` after it wears off — with
- * every 공격속도 pick the blow lands twice a second, and without the rest
- * nothing in reach would ever move again. 각성: a 기절 enemy takes `stunAmplify` more from every hit while it
- * lasts. 2차 각성: `aftershock.delayMs` later a second wave goes out from
- * the same spot to `radiusScale` × the range, `damageShare` of the hit on
- * all it reaches, the same at any distance, stunning no one
- * (weapons/GroundSlam.ts).
+ * is 기절 for `stunMs` (Enemy.stun: no step, no shot). Kept from being too
+ * much (the user's word: "너무 사기로 만들면 안된다"): a 키메라 shrugs the
+ * stun off, a 우두머리 is held only `bossStunShare` of it, and nothing can
+ * be stunned again until `stunRestMs` after it wears off — with every
+ * 공격속도 pick the blow lands twice a second, and without the rest nothing
+ * in reach would ever move again.
+ * 각성: a 기절 enemy takes `stunAmplify` more from every hit while it lasts.
+ * 2차 각성: `aftershock.delayMs` later a second wave goes out from the same
+ * spot to `radiusScale` × the range, `damageShare` of the hit on all it
+ * reaches, the same at any distance, stunning no one (weapons/GroundSlam.ts).
  */
 export const GROUND_SLAM = {
   edgeShare: 0.5,
   stunMs: 600,
+  bossStunShare: 0.5,
   stunRestMs: 1500,
-  stunAmplify: 0.25,
-  aftershock: { delayMs: 350, radiusScale: 1.5, damageShare: 0.5 },
-} as const;
-
-/**
- * 회전베기 (0.172): a spin that cuts everything within the skill's range,
- * all the way round. Every enemy a spin catches makes that spin
- * `perEnemy` stronger, counting at most `maxEnemies` — weak on one enemy,
- * the more the thicker the crowd. 각성: every enemy a spin kills takes
- * `hastePerKill` off the wait for the next one, `hasteMax` at most. 2차
- * 각성: it reaches `reachScale` times as far, and every `shotClearEvery`-th
- * spin strikes down the enemy shots inside it (weapons/Whirlwind.ts).
- */
-export const WHIRLWIND = {
-  perEnemy: 0.06,
-  maxEnemies: 10,
-  hastePerKill: 0.08,
-  hasteMax: 0.4,
-  reachScale: 1.3,
-  shotClearEvery: 3,
+  stunAmplify: 0.2,
+  aftershock: { delayMs: 350, radiusScale: 1.5, damageShare: 0.4 },
 } as const;
 
 /** The instant arc 연쇄번개 draws as it walks through a crowd. */
@@ -2058,29 +2040,15 @@ export const SKILL_BASE: Record<SkillId, SkillBaseStats> = {
     droneCount: 0,
   },
   // 내려찍기 (0.172): `range` is how far the blow reaches round the survivor,
-  // attackSpeed how often it lands. 300 at the middle once every 2.5s is 120
-  // a second there and 60 at the rim, about 타격's 110 between them — and
-  // everything it hits stands still for GROUND_SLAM.stunMs.
+  // attackSpeed how often it lands. 240 once every 2.5s is 96 a second at
+  // the middle and 48 at the rim — about 64 over the whole circle, well
+  // under 타격's 110 in its arc and 독성폭발's ~143 at ten stacks; what it
+  // has for that is the stun and hitting all round. Set low on purpose
+  // (the 광선 shipped at paper parity and had to be cut twice).
   groundSlam: {
-    damage: 300,
+    damage: 240,
     attackSpeed: 0.4,
     range: 85,
-    projectileSpeed: 0,
-    chainCount: 0,
-    pierceCount: 0,
-    orbCount: 0,
-    orbitSpeed: 0,
-    blastRadius: 0,
-    recastChance: 0,
-    droneCount: 0,
-  },
-  // 회전베기 (0.172): a spin a second all round, shorter than 타격's swing.
-  // 74 a second on a lone enemy (타격 110), 112 on each of ten or more
-  // (WHIRLWIND) — the other way round from 광선.
-  whirlwind: {
-    damage: 70,
-    attackSpeed: 1,
-    range: 60,
     projectileSpeed: 0,
     chainCount: 0,
     pierceCount: 0,
