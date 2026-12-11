@@ -648,6 +648,142 @@ if (await ev(`(() => window.config.LOCALE.choosable)()`)) {
   await ev(`(() => { localStorage.setItem('exiled-survivors:settings:v1', JSON.stringify({ language: 'ko' })); return 1; })()`);
 }
 
+// --- 10c. 지난 랭킹 (0.165): ◀ ▶ turn 전체 랭킹 back through the finished days ---
+// A stand-in for /api/ranking and /api/ranking/history: yesterday has a board,
+// the day before no one ran, and the day before that cannot be read.
+await cdp.send('Page.reload', {});
+await sleep(4500);
+const HISTORY_STAND_IN = `(() => {
+  const R = window.config.RANKING;
+  const days = window.config.recentRankingDays(Date.now());
+  const row = (name, damage, at) => ({ name, emoji: '', flag: 'KR', damage, level: 9, survivedMs: 600000, at: new Date(at).toISOString(), skill: 'fireball', wins: 1, seconds: 0, thirds: 0 });
+  const asked = {};
+  const reply = (body, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  window.__realFetch ??= window.fetch;
+  window.fetch = async (url, init) => {
+    const path = String(url);
+    if (path === R.shared.url) return reply({ entries: [row('NOW', 500, Date.now() - 1000)] });
+    if (path === '/api/ranking/me') return reply({ best: null, place: 0 });
+    if (path.startsWith(R.shared.historyUrl + '?day=')) {
+      const day = Number(path.split('=')[1]);
+      asked[day] = (asked[day] ?? 0) + 1;
+      if (day === days[0]) return reply({ day, entries: [row('YES', 900, day + 5000), row('TER', 800, day + 6000)] });
+      if (day === days[1]) return reply({ day, entries: [] });
+      if (day === days[2]) return reply({ error: 'down' }, 500);
+      return days.includes(day) ? reply({ day, entries: [row('D' + String.fromCharCode(65 + days.indexOf(day)), 100, day + 1)] }) : reply({ error: 'day' }, 400);
+    }
+    return reply({ error: 'not found' }, 404);
+  };
+  window.__history = { asked, days };
+  R.shared.enabled = true;
+  return 1;
+})()`;
+const NOW_SHOWN = `(() => { const s = window.game.scene.getScene('RankingScene'); return window.game.scene.isActive('RankingScene') && s.rows.length === 1 && s.rows[0][1].text.startsWith('NOW'); })()`;
+await ev(HISTORY_STAND_IN);
+await scene('MenuScene', `s.icons.press('ranking'); return 1;`);
+await cdp.until(NOW_SHOWN, 8000, 100);
+const names = `s.rows.map((r) => r[1].text.slice(0, 3))`;
+const texts = `s.board.list.filter((o) => typeof o.text === 'string').map((o) => o.text)`;
+const dayState = `({ viewing: s.viewing, names: ${names}, line: s.resetLine.text, note: s.note.text,
+  buttons: s.dayButtons.map((b) => ({ on: b.plate.visible, alpha: b.plate.alpha, x: b.plate.x, w: b.plate.displayWidth })),
+  lineLeft: s.resetLine.x - s.resetLine.displayWidth / 2, lineRight: s.resetLine.x + s.resetLine.displayWidth / 2 })`;
+const waitDay = (index, extra = 'true') => cdp.until(`(() => { const s = window.game.scene.getScene('RankingScene');
+  const want = ${index} < 0 ? null : window.__history.days[${index}]; return s.viewing === want && !/불러오는/.test(s.note.text) && (${extra}); })()`, 8000, 100);
+const todayBoard = await scene('RankingScene', `return ${dayState};`);
+console.log('history today:', JSON.stringify(todayBoard));
+check('전체 랭킹 has ◀ ▶ beside its line, clear of it: ◀ ready, ▶ faint on today’s board',
+  todayBoard.viewing === null && todayBoard.buttons?.length === 2 && todayBoard.buttons.every((b) => b.on) &&
+    todayBoard.buttons[0].alpha === 1 && todayBoard.buttons[1].alpha < 0.5 &&
+    todayBoard.buttons[0].x + todayBoard.buttons[0].w / 2 <= todayBoard.lineLeft &&
+    todayBoard.buttons[1].x - todayBoard.buttons[1].w / 2 >= todayBoard.lineRight && /남음/.test(todayBoard.line),
+  JSON.stringify(todayBoard));
+
+await scene('RankingScene', `s.dayButtons[0].plate.emit('pointerdown'); return 1;`);
+await waitDay(0, `s.rows.length === 2`);
+const yesterday = await scene('RankingScene', `
+  const began = new Date(window.__history.days[0] + window.config.RANKING.dailyReset.utcOffsetHours * 3600000);
+  return { ...${dayState}, date: (began.getUTCMonth() + 1) + '/' + began.getUTCDate(), asked: window.__history.asked[window.__history.days[0]] };`);
+console.log('history yesterday:', JSON.stringify(yesterday));
+check('◀ shows the day before’s board, best first, under that day’s date in place of the countdown',
+  JSON.stringify(yesterday.names) === '["YES","TER"]' && yesterday.line?.includes(yesterday.date) && !/남음/.test(yesterday.line) &&
+    yesterday.buttons?.every((b) => b.alpha === 1) && yesterday.asked === 1 && yesterday.note === '',
+  JSON.stringify(yesterday));
+await shot('ranking-06b-history');
+
+await scene('RankingScene', `s.stepDay(-1); return 1;`);
+await waitDay(1);
+const nobody = await scene('RankingScene', `return { ...${dayState}, texts: ${texts}, empty: window.game.scene.getScene('RankingScene') && s.board.list.some((o) => /이 날은 기록이 없습니다/.test(o.text ?? '')) };`);
+check('a day no one ran says so', nobody.names?.length === 0 && nobody.empty === true, JSON.stringify(nobody.texts));
+
+await scene('RankingScene', `s.stepDay(-1); return 1;`);
+await waitDay(2, `s.note.text !== ''`);
+const down = await scene('RankingScene', `return ${dayState};`);
+check('a day that cannot be read says so under the board, and shows no rows',
+  down.names?.length === 0 && /불러오지 못했습니다/.test(down.note ?? ''), JSON.stringify(down));
+
+// Back to yesterday: the board read once is kept, not asked for histAgain. Then on to today.
+await scene('RankingScene', `s.stepDay(1); s.stepDay(1); return 1;`);
+await waitDay(0, `s.rows.length === 2`);
+const histAgain = await scene('RankingScene', `return { names: ${names}, asked: window.__history.asked[window.__history.days[0]] };`);
+await scene('RankingScene', `s.stepDay(1); return 1;`);
+await waitDay(-1, `s.rows.length === 1`);
+const backToday = await scene('RankingScene', `s.stepDay(1); return ${dayState};`);
+check('a day read once is not asked for histAgain, and ▶ comes back to today’s board and stops there',
+  JSON.stringify(histAgain.names) === '["YES","TER"]' && histAgain.asked === 1 && backToday.viewing === null &&
+    JSON.stringify(backToday.names) === '["NOW"]' && /남음/.test(backToday.line),
+  JSON.stringify({ histAgain, backToday }));
+
+// Q is ◀: all the way back is RANKING.history.days, and no further.
+await ev(`(() => {
+  const s = window.game.scene.getScene('RankingScene');
+  for (let i = 0; i < window.config.RANKING.history.days + 3; i += 1) s.input.keyboard.emit('keydown', { code: 'KeyQ' });
+  return 1;
+})()`);
+await waitDay(`window.config.RANKING.history.days - 1`, `s.rows.length === 1`);
+const far = await scene('RankingScene', `
+  const n = window.config.RANKING.history.days;
+  return { n, last: s.viewing === window.__history.days[n - 1], count: window.__history.days.length,
+    older: s.dayButtons[0].plate.alpha, newer: s.dayButtons[1].plate.alpha, names: ${names},
+    beyond: Object.keys(window.__history.asked).some((d) => !window.__history.days.includes(Number(d))) };`);
+console.log('history far:', JSON.stringify(far));
+check('Q turns back as ◀ does, as far as the last of the days kept and never past it',
+  far.last === true && far.count === far.n && far.older < 0.5 && far.newer === 1 && far.beyond === false && far.names?.length === 1,
+  JSON.stringify(far));
+
+const onPersonal = await scene('RankingScene', `
+  s.setTab('personal');
+  const hidden = s.dayButtons.every((b) => !b.plate.visible && !b.label.visible);
+  const before = s.viewing; s.stepDay(1); const held = s.viewing === before;
+  s.setTab('shared');
+  return { hidden, held, shown: s.dayButtons.every((b) => b.plate.visible) };`);
+check('내 기록 has no ◀ ▶, and they are back on 전체 랭킹', onPersonal.hidden && onPersonal.held && onPersonal.shown, JSON.stringify(onPersonal));
+
+// A phone held upright: the buttons and the line between them stay on the screen, on today's line and a past day's.
+await scene('RankingScene', `s.backButton.press(); return 1;`);
+await cdp.send('Emulation.setDeviceMetricsOverride', { width: 420, height: 800, deviceScaleFactor: 1, mobile: false });
+await cdp.send('Page.reload', {});
+await sleep(4500);
+await ev(HISTORY_STAND_IN);
+await scene('MenuScene', `s.icons.press('ranking'); return 1;`);
+await cdp.until(NOW_SHOWN, 8000, 100);
+const narrowToday = await scene('RankingScene', `return { ...${dayState}, width: s.scale.width };`);
+await scene('RankingScene', `s.dayButtons[0].plate.emit('pointerdown'); return 1;`);
+await waitDay(0, `s.rows.length === 2`);
+const narrow = await scene('RankingScene', `return { ...${dayState}, width: s.scale.width };`);
+console.log('history narrow:', JSON.stringify(narrow));
+const fits = (at) => at.width < 500 && at.buttons?.length === 2 && at.buttons[0].x - at.buttons[0].w / 2 >= 0 &&
+  at.buttons[1].x + at.buttons[1].w / 2 <= at.width &&
+  at.buttons[0].x + at.buttons[0].w / 2 <= at.lineLeft && at.buttons[1].x - at.buttons[1].w / 2 >= at.lineRight;
+check('on a narrow screen ◀ ▶ and the line between them are all on it, none over another',
+  fits(narrowToday) && fits(narrow) && JSON.stringify(narrow.names) === '["YES","TER"]',
+  JSON.stringify({ narrowToday, narrow }));
+await shot('ranking-06c-history-narrow');
+await cdp.send('Emulation.clearDeviceMetricsOverride', {});
+await ev(`(() => { const g = window.game.scene; if (g.isActive('RankingScene')) g.getScene('RankingScene').backButton.press(); return 1; })()`);
+await sleep(300);
+await ev(UNDO);
+
 // --- 11. 어제의 랭킹: the day before's first three, over the title, once a day ---
 await cdp.send('Page.reload', {});
 await sleep(4500);

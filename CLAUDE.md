@@ -620,6 +620,18 @@ Read `git log` for what changed and when. What is not in the log:
   (a conflict, a run being entered). `RANKING.shared.podiumSince` is the
   first day it covers: 10/17's cups were changed by hand, so that board's
   order no longer said who placed where.
+- **지난 랭킹 (0.165, the user's ask: the last two weeks).** 전체 랭킹 has ◀ ▶
+  either side of the line under the tabs (`RankingScene.dayButtons`,
+  `stepDay(±1)`, Q · E / PageUp · PageDown; `viewing` is the finished day's
+  start, null for today), stepping through `recentRankingDays(now)` —
+  `RANKING.history.days` (14) finished days, shared by the Worker and the
+  screen. A day is read from `GET /api/ranking/history?day=<its start>`
+  (`ranking.history`, kept in memory for the visit; the Worker refuses any
+  day not on that list, today's included, reads `daily_best` like the board
+  and keeps each day at the edge for an hour — `/remove` drops that day's
+  copy). The cups shown are the accounts' counts now, not that day's. No
+  review, highlight or "my best" on a past day. Hidden on 내 기록 and with no
+  shared board. test-ranking 10c, test-api.
 - **A save value is always text.** `/api/save` hands every stored value back
   as a string (`asStored`), and `CloudSave.take` writes non-strings as JSON:
   a value written into D1 by hand as JSON (`json_set` with a `json_set`

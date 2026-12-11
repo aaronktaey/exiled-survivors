@@ -260,6 +260,8 @@ class RankingStore {
   private namesLoaded = false;
   /** A run being handed in right now. */
   private inFlight = false;
+  /** 지난 랭킹: the finished days' boards read this visit, by the day's start. */
+  private readonly past = new Map<number, readonly RankEntry[]>();
 
   /** A run is on its way, or waiting to go again: the page should not reload under it. */
   public get busy(): boolean {
@@ -405,6 +407,35 @@ class RankingStore {
     return this.source;
   }
 
+  /** A finished day's board if it has been read this visit (`history`), else undefined. */
+  public pastBoard(day: number): readonly RankEntry[] | undefined {
+    return this.past.get(day);
+  }
+
+  /**
+   * 지난 랭킹 (0.165): the board of one finished day (its start, one of
+   * recentRankingDays), best first as the server orders it — or null when it
+   * could not be read. A finished day does not change, so one read is kept
+   * for the visit.
+   */
+  public async history(day: number): Promise<readonly RankEntry[] | null> {
+    const held = this.past.get(day);
+    if (held) {
+      return held;
+    }
+    if (!RANKING.shared.enabled) {
+      return null;
+    }
+    const reply = await this.request('GET', undefined, `${RANKING.shared.historyUrl}?day=${day}`);
+    const entries = reply.ok ? entriesOf(reply.body) : null;
+    if (!entries) {
+      return null;
+    }
+    const board = entries.slice(0, RANKING.size);
+    this.past.set(day, board);
+    return board;
+  }
+
   /** Today's run waiting to be handed in by this account, or null (one from another day is let go). */
   private outbox(): Outbox | null {
     const waiting = readJson<Outbox>(STORAGE.rankOutbox);
@@ -528,11 +559,12 @@ class RankingStore {
   private async request(
     method: 'GET' | 'POST',
     payload?: unknown,
+    url: string = RANKING.shared.url,
   ): Promise<{ ok: boolean; status: number; body: unknown }> {
     const controller = typeof AbortController === 'function' ? new AbortController() : undefined;
     const timer = setTimeout(() => controller?.abort(), RANKING.shared.timeoutMs);
     try {
-      const response = await fetch(apiUrl(RANKING.shared.url), {
+      const response = await fetch(apiUrl(url), {
         method,
         // Never the browser's copy: an old board kept for hours was what a PC showed.
         cache: 'no-store',

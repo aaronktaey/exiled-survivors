@@ -666,6 +666,10 @@ export interface Strings {
     readonly personalSyncedNote: string;
     /** Over the shared board: {hour} it starts over at, {left} as h:mm:ss. */
     readonly resetsIn: string;
+    /** 지난 랭킹 (0.165): the line over a finished day's board ({date}), a day no one ran, and a day that could not be read. */
+    readonly historyDay: string;
+    readonly historyEmpty: string;
+    readonly historyFailed: string;
     /** Under the board, signed in: {place} and {damage} of the account's best. */
     readonly mine: string;
     readonly mineNone: string;

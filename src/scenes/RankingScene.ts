@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { ACCOUNT, COLORS, DEPTH, RANKING, SCENES, SCRIM, TEXT, nextRankingReset, rankingResetHour, SKILL_ICONS, TEXTURES } from '@/config';
+import { ACCOUNT, COLORS, DEPTH, RANKING, SCENES, SCRIM, TEXT, nextRankingReset, rankingResetHour, recentRankingDays, SKILL_ICONS, TEXTURES } from '@/config';
 import { affixName, boneName, enemyName, fill, gearName, passiveName, skillName, t } from '@/i18n';
 import type { AffixId, BoneId, EnemyKind, GearId, PassiveId } from '@/config';
 import type { SkillId } from '@/weapons/skills';
@@ -72,6 +72,9 @@ const TAB_W = 150;
 const TAB_H = 30;
 const TAB_GAP = 12;
 const FOOTER = 52;
+/** ◀ ▶ either side of the line under the tabs: their size, and the most they stand apart. */
+const DAY_BUTTON = 28;
+const DAY_SPAN = 420;
 /** The least room between two columns, when the window is too narrow for more. */
 const MIN_COLUMN_GAP = 10;
 /** The gap between columns, as a share of the one that would fill the table's full width. */
@@ -117,6 +120,16 @@ export class RankingScene extends Phaser.Scene {
   public resetLine?: Phaser.GameObjects.Text;
   /** The reset the line is counting down to. */
   private resetAt = 0;
+  /**
+   * 지난 랭킹 (0.165): the finished day whose board 전체 랭킹 is showing (its
+   * start, one of recentRankingDays), or null for today's. Public for tests.
+   */
+  public viewing: number | null = null;
+  /** ◀ (a day back) and ▶ (a day on), either side of the line. Public so a test can press them. */
+  public dayButtons: { plate: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text; by: number }[] = [];
+  /** The finished day being read from the server, and the one that could not be. */
+  private fetchingDay: number | null = null;
+  private failedDay: number | null = null;
 
   private payload!: RankingSceneData;
   private layout!: {
@@ -161,6 +174,10 @@ export class RankingScene extends Phaser.Scene {
     this.tabLabels = new Map();
     this.resetLine = undefined;
     this.resetAt = 0;
+    this.viewing = null;
+    this.dayButtons = [];
+    this.fetchingDay = null;
+    this.failedDay = null;
     // The scene outlives a launch, and someone else may be signed in now.
     this.mine = '';
     this.review = new Map();
@@ -208,6 +225,7 @@ export class RankingScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
       .setDepth(DEPTH.ui + 1);
+    this.buildDayButtons(width, spacing.resetY);
     this.resetAt = nextRankingReset(Date.now());
     this.tickReset();
     this.time.addEvent({ delay: 1000, loop: true, callback: () => this.tickReset() });
@@ -248,6 +266,12 @@ export class RankingScene extends Phaser.Scene {
       if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'Tab'].includes(event.code)) {
         event.preventDefault?.();
         this.setTab(this.tab === 'shared' ? 'personal' : 'shared');
+      } else if (['KeyQ', 'PageUp'].includes(event.code)) {
+        event.preventDefault?.();
+        this.stepDay(-1);
+      } else if (['KeyE', 'PageDown'].includes(event.code)) {
+        event.preventDefault?.();
+        this.stepDay(1);
       }
     };
     this.input.keyboard?.on('keydown-ESC', this.close, this);
@@ -294,6 +318,84 @@ export class RankingScene extends Phaser.Scene {
     });
   }
 
+  /**
+   * ◀ ▶ beside the line under the tabs: a day back and a day on through the
+   * finished boards. Only where there is a shared board to look back on.
+   */
+  private buildDayButtons(width: number, y: number): void {
+    if (!RANKING.shared.enabled) {
+      return;
+    }
+    const reach = Math.min(width - 32, DAY_SPAN) / 2 - DAY_BUTTON / 2;
+    this.dayButtons = [-1, 1].map((by) => {
+      const x = width / 2 + by * reach;
+      const plate = this.add
+        .rectangle(x, y, DAY_BUTTON, DAY_BUTTON - 4, COLORS.panel, 1)
+        .setStrokeStyle(1, COLORS.panelEdge, 1)
+        .setDepth(DEPTH.ui + 1)
+        .setInteractive({ useHandCursor: true });
+      const label = this.add
+        .text(x, y, by < 0 ? '◀' : '▶', { fontFamily: 'system-ui, sans-serif', fontSize: TEXT.size.hint, color: COLORS.text })
+        .setOrigin(0.5)
+        .setDepth(DEPTH.ui + 2);
+      plate.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.stepDay(by));
+      return { plate, label, by };
+    });
+  }
+
+  /** Today's board (null) and then each finished day 지난 랭킹 reaches, newest first. */
+  private get days(): (number | null)[] {
+    return [null, ...recentRankingDays(Date.now())];
+  }
+
+  /** Whether there is a day that way: -1 is further back, 1 towards today. */
+  private canStep(by: number): boolean {
+    const days = this.days;
+    const at = Math.max(0, days.indexOf(this.viewing));
+    return by < 0 ? at < days.length - 1 : at > 0;
+  }
+
+  /** ◀ ▶ shown on 전체 랭킹 only, and faint where there is no day further that way. */
+  private lightDayButtons(): void {
+    for (const { plate, label, by } of this.dayButtons) {
+      const shown = this.tab === 'shared';
+      const alpha = this.canStep(by) ? 1 : 0.3;
+      plate.setVisible(shown).setAlpha(alpha);
+      label.setVisible(shown).setAlpha(alpha);
+    }
+  }
+
+  /**
+   * Turns 전체 랭킹 a day back (-1) or a day on (1). A finished day's board is
+   * read from the server the first time it is turned to. Public so a test can.
+   */
+  public stepDay(by: number): void {
+    if (this.popup || this.tab !== 'shared' || this.dayButtons.length === 0 || !this.canStep(by)) {
+      return;
+    }
+    const days = this.days;
+    const at = Math.max(0, days.indexOf(this.viewing));
+    const day = days[at + (by < 0 ? 1 : -1)] ?? null;
+    this.viewing = day;
+    this.failedDay = null;
+    this.fetchingDay = null;
+    if (day !== null && ranking.pastBoard(day) === undefined) {
+      this.fetchingDay = day;
+      void ranking.history(day).then((board) => {
+        if (!this.scene.isActive() || this.viewing !== day) {
+          return;
+        }
+        this.fetchingDay = null;
+        this.failedDay = board === null ? day : null;
+        this.drawBoard();
+        this.drawNote();
+      });
+    }
+    this.drawBoard();
+    this.drawNote();
+    this.tickReset();
+  }
+
   /** Shows the other board. */
   public setTab(tab: RankingTab): void {
     if (tab === this.tab) {
@@ -325,8 +427,20 @@ export class RankingScene extends Phaser.Scene {
     const seconds = Math.max(0, Math.floor((this.resetAt - now) / 1000));
     const left = `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
     line.setVisible(this.tab === 'shared');
-    line.setText(fill(t().ranking.resetsIn, { hour: rankingResetHour(now), left }));
-    fitText(line.setScale(1), this.scale.width);
+    if (this.viewing === null) {
+      line.setText(fill(t().ranking.resetsIn, { hour: rankingResetHour(now), left }));
+    } else {
+      // The day as the board counts it: the date it began on, on the board's own clock.
+      const began = new Date(this.viewing + RANKING.dailyReset.utcOffsetHours * 3_600_000);
+      line.setText(fill(t().ranking.historyDay, { date: `${began.getUTCMonth() + 1}/${began.getUTCDate()}` }));
+    }
+    // Between ◀ and ▶ where they are.
+    if (this.dayButtons.length > 0) {
+      fitText(line.setScale(1), Math.min(this.scale.width - 32, DAY_SPAN) - (DAY_BUTTON + 8) * 2, 0);
+    } else {
+      fitText(line.setScale(1), this.scale.width);
+    }
+    this.lightDayButtons();
   }
 
   /** The rows, from the store as it stands. */
@@ -351,22 +465,23 @@ export class RankingScene extends Phaser.Scene {
   private drawShared(): void {
     const copy = t().ranking;
     const { rowHeight, fontSize, tableWidth } = this.layout;
-    const top = ranking.top;
-    if (top.length === 0) {
-      this.drawEmpty(copy.empty);
+    const past = this.viewing !== null;
+    const top = past ? (ranking.pastBoard(this.viewing!) ?? []) : ranking.top;
+    if (top.length === 0 && !(past && (this.fetchingDay !== null || this.failedDay !== null))) {
+      this.drawEmpty(past ? copy.historyEmpty : copy.empty);
     }
 
     const none: TableCell = { parts: [], width: 0 };
     const rows = top.map((entry, index) => {
       const place = index + 1;
       const y = this.rowY(index);
-      const lit = place === this.payload.highlight;
+      const lit = !past && place === this.payload.highlight;
       if (lit) {
         this.board!.add(this.add.rectangle(this.scale.width / 2, y, tableWidth + 12, rowHeight, COLORS.panelActive, 1));
       }
       // First place in gold; a place just entered in the accent colour; for
       // the admin, a run the review marks out of line in red.
-      const checked = this.review.get(reviewKey(entry));
+      const checked = past ? undefined : this.review.get(reviewKey(entry));
       const color = checked?.outlier
         ? COLORS.suspectText
         : lit
@@ -527,6 +642,12 @@ export class RankingScene extends Phaser.Scene {
     if (this.tab === 'personal') {
       this.note.setText(account.signedIn ? copy.personalSyncedNote : copy.personalNote);
       fitText(this.note, this.scale.width - 16);
+      return;
+    }
+    if (this.viewing !== null) {
+      // A finished day: only whether it is still coming, or could not be read.
+      this.note.setText(this.fetchingDay !== null ? copy.loadingNote : this.failedDay !== null ? copy.historyFailed : '');
+      fitText(this.note.setScale(1), this.scale.width - 16);
       return;
     }
     const text = !RANKING.shared.enabled

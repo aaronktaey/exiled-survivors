@@ -438,6 +438,26 @@ try {
       placeNone.body?.mine === null && placeNone.body?.total === 4 && placeOut.body?.mine === null,
     JSON.stringify({ two: placeTwo.body, four: placeFour.body?.mine, none: placeNone.body, out: placeOut.body }));
 
+  // --- 지난 랭킹 (0.165) ---
+  const past = await read(await fetch(`${BASE}/api/ranking/history?day=${yday}`));
+  check('지난 랭킹 is a finished day’s whole board, best first, with no account ids',
+    past.status === 200 && past.body?.day === yday &&
+      JSON.stringify(past.body?.entries?.map((e) => `${e.name}:${e.damage}`)) === '["YON:300","YTW:200","YTH:100","YFO:50"]' &&
+      past.body.entries[0].skill === 'fireball' && !('userId' in past.body.entries[0]),
+    JSON.stringify(past.body));
+  const pastEmpty = await read(await fetch(`${BASE}/api/ranking/history?day=${dayStart(yday - 1)}`));
+  const pastToday = await read(await fetch(`${BASE}/api/ranking/history?day=${today}`));
+  const pastLongGone = await read(await fetch(`${BASE}/api/ranking/history?day=0`));
+  const pastOffDay = await read(await fetch(`${BASE}/api/ranking/history?day=${yday + 1}`));
+  const pastNone = await read(await fetch(`${BASE}/api/ranking/history`));
+  let tooFar = today;
+  for (let i = 0; i < 15; i += 1) tooFar = dayStart(tooFar - 1);
+  const pastTooFar = await read(await fetch(`${BASE}/api/ranking/history?day=${tooFar}`));
+  check('it answers only for the two weeks of finished days: a day no one ran is empty; today, a day long gone, the fifteenth back and anything that is not a day’s start are refused',
+    pastEmpty.status === 200 && pastEmpty.body?.entries?.length === 0 && pastToday.status === 400 &&
+      pastLongGone.status === 400 && pastOffDay.status === 400 && pastNone.status === 400 && pastTooFar.status === 400,
+    JSON.stringify({ empty: pastEmpty.status, today: pastToday.status, gone: pastLongGone.status, off: pastOffDay.status, none: pastNone.status, far: pastTooFar.status }));
+
   // --- a save with a value that is not text comes back as text ---
   const objy = browser();
   await objy.signIn('objy');

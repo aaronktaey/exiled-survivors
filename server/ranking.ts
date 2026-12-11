@@ -13,6 +13,7 @@
  *                              detail, and which look out of line
  *   POST /api/ranking/remove   the admin's: { entryId } off the board
  *   GET  /api/ranking/podium   어제의 랭킹: the day before's first three
+ *   GET  /api/ranking/history?day=   지난 랭킹: one finished day's board, two weeks back
  *   GET  /api/ranking/podium/me     the signed-in account's own place that day
  *   POST /api/ranking/podium/seen   the signed-in account has seen it today
  *
@@ -20,7 +21,7 @@
  * set by the run it hands in — so a name cannot be worn by a crowd. The
  * rules a run has to pass are the game's own (RANKING) plus RULES.
  */
-import { RANKING, nextRankingReset, previousRankingDay, rankingDayStart } from '../src/config/system';
+import { RANKING, nextRankingReset, previousRankingDay, rankingDayStart, recentRankingDays } from '../src/config/system';
 import { dailyRulesFor } from '../src/config/daily';
 import { isAdmin, sessionUser } from './auth';
 import type { Env } from './env';
@@ -662,6 +663,7 @@ export async function removeEntry(request: Request, env: Env): Promise<Response>
   // it — and of the next day's 어제의 랭킹, which is that day's first three.
   await caches.default.delete(boardKey(request, day));
   await caches.default.delete(podiumKey(request, day));
+  await caches.default.delete(historyKey(request, day));
   const rows = await topRows(env, rankingDayStart(Date.now()));
   return json({ ok: true, entries: publicRows(rows) }, 200, { 'Cache-Control': 'no-store' });
 }
@@ -724,6 +726,39 @@ export async function podiumMine(request: Request, env: Env): Promise<Response> 
   return json({ day, total, mine: { place: (above?.n ?? 0) + 1, damage, level, survivedMs } }, 200, {
     'Cache-Control': 'no-store',
   });
+}
+
+/** The edge's copy of a finished day's whole board, keyed by that day. */
+const historyKey = (request: Request, day: number): string =>
+  new URL(`${BOARD_PATH}/history?day=${day}`, request.url).toString();
+
+/** How long the edge keeps a finished day's board: it only changes when the admin takes a run off it. */
+const HISTORY_CACHE_SECONDS = 3600;
+
+/**
+ * 지난 랭킹 (0.165): the board of one finished day, as it ended — `?day=` is
+ * that day's start, one of recentRankingDays (RANKING.history.days back, never
+ * today's: that is the board itself). The same for everyone and all but
+ * settled, so the edge keeps each day's for an hour and a look costs the
+ * database its rows at most once an hour a data centre. The cups are the
+ * accounts' counts as they stand now, not as they stood that day.
+ */
+export async function history(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const day = Number(new URL(request.url).searchParams.get('day'));
+  if (!recentRankingDays(Date.now()).includes(day)) {
+    return json({ error: 'day' }, 400, { 'Cache-Control': 'no-store' });
+  }
+  const cache = caches.default;
+  const key = new Request(historyKey(request, day), { method: 'GET' });
+  const hit = await cache.match(key);
+  if (hit) {
+    return unstored(hit);
+  }
+  const response = json({ day, entries: publicRows(await topRows(env, day)) }, 200, {
+    'Cache-Control': `public, max-age=${HISTORY_CACHE_SECONDS}`,
+  });
+  ctx.waitUntil(cache.put(key, response.clone()));
+  return unstored(response);
 }
 
 /** The signed-in account has seen today's 어제의 랭킹: it is not shown to it again today, on any device. */

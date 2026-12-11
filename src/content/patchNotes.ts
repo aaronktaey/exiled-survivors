@@ -15,6 +15,24 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.165',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '랭킹: 지난 랭킹을 볼 수 있습니다. 전체 랭킹의 ◀ ▶ (Q · E)로 하루씩 넘겨 최근 14일의 순위표를 봅니다. ▶ 로 끝까지 오면 오늘의 랭킹입니다.',
+      ],
+      en: [
+        'Ranking: past boards can be read. ◀ ▶ (Q · E) on the shared board turn a day at a time through the last 14 days’ rankings; ▶ all the way is today’s.',
+      ],
+      ja: [
+        'ランキング：過去のランキングを見られるようになりました。全体ランキングの ◀ ▶（Q · E）で 1 日ずつめくり、直近 14 日の順位表を見ます。▶ で最後まで戻ると今日のランキングです。',
+      ],
+      zh: [
+        '排行榜：可以查看往日排行榜。用排行榜上的 ◀ ▶（Q · E）逐日翻看最近 14 天的榜单，▶ 翻到头就是今天的排行榜。',
+      ],
+    },
+  },
+  {
     version: '0.164',
     date: '2026-12-11',
     changes: {

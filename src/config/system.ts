@@ -164,6 +164,8 @@ export const RANKING = {
     url: '/api/ranking',
     /** 어제의 랭킹: the day before's first three (and `/seen` to say it was shown). */
     podiumUrl: '/api/ranking/podium',
+    /** 지난 랭킹: one finished day's board, `?day=` its start (RANKING.history). */
+    historyUrl: '/api/ranking/history',
     /**
      * The first board day 어제의 랭킹 shows (rankingDayStart, 10/18 KST): the
      * days before it were decided by hand afterwards (JSM's 10/17 cups) and
@@ -198,6 +200,11 @@ export const RANKING = {
    * not marked. The Worker and the screen read the same numbers.
    */
   review: { factor: 10, timeWindow: 0.25, minPeers: 3, lookbackDays: 14 },
+  /**
+   * 지난 랭킹 (0.165, the user's ask): the 랭킹 screen steps back through this
+   * many finished days' boards. The Worker hands out no day older.
+   */
+  history: { days: 14 },
   /**
    * Whether the end of a run that made the board asks for a name at once.
    * The test harness turns it off so the end screen is what it expects;
@@ -252,6 +259,21 @@ export function nextRankingReset(now: number): number {
 /** The start of the board's day before the one that starts at `dayStart`. */
 export function previousRankingDay(dayStart: number): number {
   return rankingDayStart(dayStart - 1);
+}
+
+/**
+ * The finished days 지난 랭킹 reaches, newest first: yesterday's start, then
+ * the day before's, RANKING.history.days of them. The Worker and the screen
+ * read the same list.
+ */
+export function recentRankingDays(now: number): number[] {
+  const days: number[] = [];
+  let day = rankingDayStart(now);
+  for (let i = 0; i < RANKING.history.days; i += 1) {
+    day = previousRankingDay(day);
+    days.push(day);
+  }
+  return days;
 }
 
 /** The hour, local to the board, it next starts over at. */
@@ -425,6 +447,8 @@ export const AUDIO = {
     drone: { files: ['assets/iceSpear.mp3'], volume: 0.22, gapMs: 140 },
     // No clip of its own yet: 공허구체's hum, quieter.
     poisonNova: { files: ['assets/voidSphere.mp3'], volume: 0.3, gapMs: 300 },
+    // No clip of its own yet: 공허구체's hum, quiet and well apart — the beam hurts several times a second.
+    beam: { files: ['assets/voidSphere.mp3'], volume: 0.2, gapMs: 450 },
   } as Partial<
     Record<
       SkillId,

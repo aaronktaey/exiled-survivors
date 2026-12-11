@@ -256,6 +256,7 @@ export function guideValues(): Record<string, string | number> {
     nameLength: RANKING.nameLength,
     rankSize: RANKING.size,
     rankResetHour: rankingResetHour(Date.now()),
+    rankHistoryDays: RANKING.history.days,
     masteryLevel: SKILL_MASTERY.level,
     masteryLevel2: SKILL_MASTERY.second.level,
   };

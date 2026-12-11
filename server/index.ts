@@ -17,7 +17,7 @@ import { callback, deleteMe, facebookDeletion, logout, me, start } from './auth'
 import type { Env } from './env';
 import { reportError, listErrors } from './errors';
 import { corsHeaders, json } from './http';
-import { board, forgetBoard, mine, podium, podiumMine, podiumSeen, removeEntry, review, submit } from './ranking';
+import { board, forgetBoard, history, mine, podium, podiumMine, podiumSeen, removeEntry, review, submit } from './ranking';
 import { getSave, putSave } from './save';
 import { getTuning, putTuning } from './tuning';
 
@@ -46,6 +46,9 @@ async function api(request: Request, env: Env, ctx: ExecutionContext, pathname: 
   }
   if (pathname === '/api/ranking/podium/seen' && method === 'POST') {
     return podiumSeen(request, env);
+  }
+  if (pathname === '/api/ranking/history' && method === 'GET') {
+    return history(request, env, ctx);
   }
   if (pathname === '/api/ranking/review' && method === 'GET') {
     return review(request, env);
