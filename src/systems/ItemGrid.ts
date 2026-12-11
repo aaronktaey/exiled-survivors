@@ -102,7 +102,6 @@ export class ItemGrid {
         .setDepth(depth + 2)
         .setVisible(false);
 
-      plate.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, () => this.hover(i));
       plate.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.tap(i));
       this.cells.push({ plate, icon, count, mark, badge });
     }
@@ -246,21 +245,17 @@ export class ItemGrid {
     this.options.onMove?.();
   }
 
-  private hover(slot: number): void {
+  /**
+   * A press picks the cell, and only a press (0.166, the user's ask: the
+   * cursor used to follow the mouse, so the weapon being read changed on the
+   * way to the buttons beside the grid). It does not act either — acting is
+   * those buttons, or Space and Enter.
+   */
+  private tap(slot: number): void {
     const index = this.page * this.perPage + slot;
     if (index < this.items.length) {
       this.moveTo(index);
     }
-  }
-
-  /**
-   * A tap only picks. A touch fires "over" before "down", so a tap that also
-   * acted on the picked cell would act on the very first touch — wearing a
-   * weapon the player only meant to look at. Acting is the buttons beside
-   * the grid, or Space and Enter.
-   */
-  private tap(slot: number): void {
-    this.hover(slot);
   }
 
   private centreOf(slot: number): { x: number; y: number } {

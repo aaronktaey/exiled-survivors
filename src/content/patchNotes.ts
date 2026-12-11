@@ -15,6 +15,24 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.166',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '인벤토리 · 분해: 마우스를 올리는 것만으로는 아이템이 선택되지 않고, 클릭해야 선택됩니다. 버튼으로 가는 길에 지나친 아이템으로 선택이 바뀌지 않습니다.',
+      ],
+      en: [
+        'Inventory · Salvage: moving the mouse over an item no longer selects it — click to select. The selection no longer changes to whatever you pass on the way to a button.',
+      ],
+      ja: [
+        'インベントリ・分解：マウスを乗せるだけではアイテムが選択されず、クリックで選択します。ボタンへ向かう途中で通ったアイテムに選択が移ることはありません。',
+      ],
+      zh: [
+        '背包 · 分解：鼠标悬停不再选中物品，点击才会选中。移向按钮的途中经过其他物品时，选中不会改变。',
+      ],
+    },
+  },
+  {
     version: '0.165',
     date: '2026-12-11',
     changes: {

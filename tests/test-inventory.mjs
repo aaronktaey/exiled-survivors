@@ -66,16 +66,24 @@ check('it has a 장비 tab and a 소모품 tab',
 check('every weapon has a cell, on a grid of six by twelve',
   first.items === 9 && first.cells === 72, `${first.items} weapons, ${first.cells} cells`);
 
-// --- 2. pointing at a cell reads it out, and the buttons act on it ---
+// --- 2. a press on a cell reads it out, and the buttons act on it ---
+// The mouse passing over a cell picks nothing (0.166): only a press does.
 const hovered = await inv(`
-  const i = s.menu.items.findIndex((x) => x.id === 'w0');
+  const was = s.menu.selectedId;
+  const i = s.menu.items.findIndex((x) => x.id !== was);
+  const other = s.menu.items[i].id;
   s.menu.cells[i].plate.emit('pointerover');
-  const after = { selected: s.menu.selectedId, heading: s.heading.text, lines: s.lines.text,
-                  equip: s.equip.text };
-  return after;
+  const over = s.menu.selectedId;
+  const j = s.menu.items.findIndex((x) => x.id === 'w0');
+  s.menu.cells[j].plate.emit('pointerdown');
+  return { was, other, over, selected: s.menu.selectedId, heading: s.heading.text,
+           lines: s.lines.text, equipped: window.gear.value.equipped };
 `);
 console.log('hovered:', JSON.stringify(hovered));
-check('the mouse over a cell puts the cursor there and reads it out',
+check('the mouse over a cell leaves the cursor where it was',
+  hovered.over === hovered.was && hovered.other !== hovered.was,
+  `${hovered.was} → over ${hovered.other} → ${hovered.over}`);
+check('a press on a cell puts the cursor there and reads it out',
   hovered.selected === 'w0' && /무쇠 검/.test(hovered.heading) && /접두어/.test(hovered.lines),
   hovered.heading);
 const tapped = await inv(`
