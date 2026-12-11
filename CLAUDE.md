@@ -1196,6 +1196,17 @@ Read `git log` for what changed and when. What is not in the log:
   `BootScene.createPixelIcons`) — the Raven Fantasy pack they replaced was
   free only for games that earn nothing. A new icon is a grid there and a
   name (`SKILL_ICONS[id].pixel`, `ICONS.*.pixel` or `GEAR[id].icon`).
+- **A kill's drops keep clear of each other (0.175, the user's ask).** A
+  우두머리's skill and sword lay on one spot, name over name.
+  `CombatSystem.settle` lays every drop, and off a kill (`spreading`, set
+  through `killEnemy`'s drops) one whose `GroundItem.footprint` — picture
+  and name plate — lies over another seen drop is laid again at the nearest
+  clear spot round its own (`DROP_SPREAD_OFFSETS`, up and down first; none
+  clear, where it was meant). A drop placed directly (`drop*At` from debug
+  keys, tests, a 제단) lies exactly where put, and a hidden one is not moved
+  nor kept clear of. A new `drop*At` goes through `settle`, and a new drop
+  group in `crowded`'s list. `tests/look-drops.mjs` (not a suite) kills a
+  우두머리 with every drop forced and shoots it to `shots/look-drops-*.png`.
 - **One drop rule.** Every ordinary drop is multiplied by the kill's
   `Enemy.dropBonus`: 1 + `RARE.dropBonusPerAffix` per 속성 on a rare,
   1 + `BOSS.dropBonus` for a 우두머리. The 하얀 망고 and the 자석 are the

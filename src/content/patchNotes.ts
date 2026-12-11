@@ -15,6 +15,24 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.175',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '적 하나가 여러 아이템을 남길 때 서로 겹치지 않게 떨어집니다. 고대병기가 남긴 스킬과 검처럼 한자리에 포개져 이름이 가려지던 드랍이, 이제 가까운 빈자리로 비켜 놓여 무엇인지 바로 보입니다.',
+      ],
+      en: [
+        'When one enemy leaves several items, they no longer land on top of each other. Drops that used to pile up with their names covered, like an Ancient Weapon\'s skill and sword, now settle into the nearest clear spot so each can be read at a glance.',
+      ],
+      ja: [
+        '1体の敵が複数のアイテムを落とすとき、重ならずに落ちるようになりました。古代兵器のスキルと剣のように同じ場所に重なって名前が隠れていたドロップが、近くの空いた場所にずれて置かれ、何なのかすぐ分かります。',
+      ],
+      zh: [
+        '一个敌人掉落多件物品时，不再叠在一起。像古代兵器的技能和剑那样叠在同一处、名字被遮住的掉落，现在会落到附近的空位，一眼就能看清是什么。',
+      ],
+    },
+  },
+  {
     version: '0.174',
     date: '2026-12-11',
     changes: {

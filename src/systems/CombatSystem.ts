@@ -133,6 +133,22 @@ export interface CombatHooks {
 const DROP_MARGIN = 24;
 
 /**
+ * Where a kill's drop goes when it would lie over another (settle): rings
+ * round its own spot, nearest first, straight up and down before sideways —
+ * a name is wide and low, so a step up or down clears it soonest.
+ */
+const DROP_SPREAD = { step: 14, rings: 9, margin: 3 } as const;
+const DROP_SPREAD_OFFSETS: readonly (readonly [number, number])[] = Array.from(
+  { length: DROP_SPREAD.rings },
+  (_, ring) =>
+    [-90, 90, -60, -120, 60, 120, -30, -150, 30, 150, 0, 180].map((degrees) => {
+      const angle = Phaser.Math.DegToRad(degrees);
+      const radius = DROP_SPREAD.step * (ring + 1);
+      return [Math.cos(angle) * radius, Math.sin(angle) * radius] as const;
+    }),
+).flat();
+
+/**
  * A spot on the ground, pulled back inside the world. Drops are placed a
  * little way off the kill — a 제단 a long way — and a kill near the edge
  * would otherwise leave them where nobody can walk.
@@ -241,6 +257,9 @@ export class CombatSystem {
     scene.physics.add.overlap(player, this.talentShardDrops, this.onTalentShardTouch, undefined, this);
   }
 
+  /** True while a kill is leaving its drops: they keep clear of each other (settle). */
+  private spreading = false;
+
   /** Where a drop meant for (x, y) lands: inside the world and off any rock. */
   private onGround(x: number, y: number): [number, number] {
     [x, y] = inWorld(x, y);
@@ -269,8 +288,7 @@ export class CombatSystem {
       return;
     }
 
-    potion.drop(x, y);
-    this.land(potion, itemFilter.shows('potion'));
+    this.settle(potion, x, y, itemFilter.shows('potion'), (px, py) => potion.drop(px, py));
   }
 
   /** Places a 구슬 directly — used by the kill roll and by debug keys. */
@@ -281,8 +299,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y, id);
-    this.land(drop, itemFilter.shows(`orb:${id}`));
+    this.settle(drop, x, y, itemFilter.shows(`orb:${id}`), (px, py) => drop.drop(px, py, id));
   }
 
   /** Places a 뼈다귀 directly — used by the kill roll and by debug keys. */
@@ -293,8 +310,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y, id);
-    this.land(drop, itemFilter.shows(`bone:${id}`));
+    this.settle(drop, x, y, itemFilter.shows(`bone:${id}`), (px, py) => drop.drop(px, py, id));
   }
 
   /** Places a 하얀 망고 directly — used by the kill roll and by tests. */
@@ -305,8 +321,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y);
-    this.land(drop, itemFilter.shows('mango'));
+    this.settle(drop, x, y, itemFilter.shows('mango'), (px, py) => drop.drop(px, py));
   }
 
   /** Which stat a 재능의 파편 that lands is: each weighed by the passive tree's line for it. Public for tests. */
@@ -329,8 +344,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y, stat, lump);
-    this.land(drop, itemFilter.shows(lump ? 'talentLump' : 'talentShard'));
+    this.settle(drop, x, y, itemFilter.shows(lump ? 'talentLump' : 'talentShard'), (px, py) => drop.drop(px, py, stat, lump));
   }
 
   /**
@@ -344,8 +358,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y, look);
-    this.land(drop, itemFilter.shows('unknownRune'));
+    this.settle(drop, x, y, itemFilter.shows('unknownRune'), (px, py) => drop.drop(px, py, look));
   }
 
   /** Places a 자석 directly — used by the kill roll and by tests. */
@@ -356,8 +369,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y);
-    this.land(drop, itemFilter.shows('magnet'));
+    this.settle(drop, x, y, itemFilter.shows('magnet'), (px, py) => drop.drop(px, py));
   }
 
   /**
@@ -427,8 +439,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y);
-    this.land(drop, itemFilter.shows('randomSkill'));
+    this.settle(drop, x, y, itemFilter.shows('randomSkill'), (px, py) => drop.drop(px, py));
   }
 
   /** Places a 제단 directly — used by the 우두머리 kill and by tests. */
@@ -496,8 +507,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y, item);
-    this.land(drop, itemFilter.showsGear(item));
+    this.settle(drop, x, y, itemFilter.showsGear(item), (px, py) => drop.drop(px, py, item));
   }
 
   /** Places a drop directly — used by the spawner's roll and by debug keys. */
@@ -508,8 +518,7 @@ export class CombatSystem {
       return;
     }
 
-    drop.drop(x, y, skill);
-    this.land(drop, itemFilter.shows('skill'));
+    this.settle(drop, x, y, itemFilter.shows('skill'), (px, py) => drop.drop(px, py, skill));
   }
 
   /**
@@ -523,6 +532,59 @@ export class CombatSystem {
    * AUDIO.drops, so a drop never looks one tier and sounds another). Its
    * pillar the label stood up already. One with no label (the 포션) is silent.
    */
+  /**
+   * Lays a drop and lands it. Off a kill (`spreading`) a drop that would lie
+   * over another — its picture or its name — is laid again at the nearest
+   * spot round where it was meant that is clear of every other, so what a
+   * 우두머리 leaves can each be read (the user's ask: its skill sat under its
+   * sword, name on name). A drop placed directly (debug keys, tests) lies
+   * exactly where it was put, and so does one the 아이템 필터 hides.
+   */
+  private settle(
+    item: GroundItem,
+    x: number,
+    y: number,
+    shown: boolean,
+    lay: (x: number, y: number) => void,
+  ): void {
+    lay(x, y);
+    if (this.spreading && shown && this.crowded(item)) {
+      let clear = false;
+      for (const [dx, dy] of DROP_SPREAD_OFFSETS) {
+        lay(...this.onGround(x + dx, y + dy));
+        if (!this.crowded(item)) {
+          clear = true;
+          break;
+        }
+      }
+      if (!clear) {
+        lay(x, y);
+      }
+    }
+    this.land(item, shown);
+  }
+
+  /** True while `item` lies over another drop that can be seen. */
+  private crowded(item: GroundItem): boolean {
+    const mine = item.footprint(DROP_SPREAD.margin);
+    const groups = [
+      this.skillDrops, this.gearDrops, this.orbDrops, this.boneDrops, this.randomSkillDrops,
+      this.mangoDrops, this.magnetDrops, this.unknownRuneDrops, this.talentShardDrops,
+      this.potions, this.altars,
+    ];
+    return groups.some((group) =>
+      group.getChildren().some((child) => {
+        const other = child as GroundItem;
+        return (
+          other !== item &&
+          other.active &&
+          !other.concealed &&
+          Phaser.Geom.Rectangle.Overlaps(mine, other.footprint(0))
+        );
+      }),
+    );
+  }
+
   private land(item: GroundItem, shown: boolean): void {
     if (!shown) {
       item.conceal();
@@ -885,6 +947,9 @@ export class CombatSystem {
     const gem = this.gems.get() as XpGem | null;
     gem?.drop(x, y, worth, this.player);
 
+    // From here every drop keeps clear of the others (settle).
+    this.spreading = true;
+
     // 얼음창 2차 각성: dying under 냉각, it freezes what stands round it.
     if (diedChilled) {
       this.shatterAt(x, y);
@@ -966,6 +1031,8 @@ export class CombatSystem {
         break;
       }
     }
+
+    this.spreading = false;
 
     this.hooks.onEnemyKilled?.(x, y, this.thornKill);
   }

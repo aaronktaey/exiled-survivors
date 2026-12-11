@@ -22,6 +22,9 @@ export abstract class GroundItem extends Phaser.Physics.Arcade.Image {
    */
   public concealed = false;
 
+  /** The side it is drawn at, settled — the sprite's own scale is mid-pop when asked. */
+  private shownSize = 0;
+
   protected remainingMs = 0;
   /** Blink cycles elapsed; the fractional part drives the on/off state. */
   protected blinkPhase = 0;
@@ -45,6 +48,31 @@ export abstract class GroundItem extends Phaser.Physics.Arcade.Image {
   /** Milliseconds left before this item vanishes. */
   public get timeLeftMs(): number {
     return this.remainingMs;
+  }
+
+  /**
+   * The room it takes on the ground: its picture and, if it wears one, its
+   * name — what must not lie over another drop's (CombatSystem.settle).
+   */
+  public footprint(margin: number): Phaser.Geom.Rectangle {
+    const half = this.shownSize / 2;
+    let left = this.x - half;
+    let right = this.x + half;
+    let top = this.y - half;
+    const bottom = this.y + half;
+
+    const plate = (this as { nameplate?: { plate: Phaser.GameObjects.Rectangle } }).nameplate?.plate;
+    if (plate) {
+      left = Math.min(left, plate.x - plate.width / 2);
+      right = Math.max(right, plate.x + plate.width / 2);
+      top = Math.min(top, plate.y - plate.height / 2);
+    }
+    return new Phaser.Geom.Rectangle(
+      left - margin,
+      top - margin,
+      right - left + margin * 2,
+      bottom - top + margin * 2,
+    );
   }
 
   public collect(): void {
@@ -87,6 +115,7 @@ export abstract class GroundItem extends Phaser.Physics.Arcade.Image {
     this.remainingMs = GROUND_ITEM.lifespanMs;
     this.blinkPhase = 0;
     this.concealed = false;
+    this.shownSize = size;
 
     this.enableBody(true, x, y, true, true);
     this.setDisplaySize(size, size);
