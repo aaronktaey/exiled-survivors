@@ -124,28 +124,6 @@ export const zh: Strings = {
     potionChanceScale: '药水掉落率增幅 {n}%',
     critMultiplier: '暴击伤害 +{n}%',
   },
-  daily: {
-    title: '预言 · {date}',
-    date: '{month}/{day}（{weekday}）',
-    weekdays: ['日', '一', '二', '三', '四', '五', '六'],
-    bannedSkill: '禁用技能：{skill}',
-    bannedTalent: '禁用天赋：{talent}（不掉落碎片）',
-    enemy: '强化敌人：{enemy}',
-    titleLine: '预言 {date} · 禁用 {skill} · 禁用天赋 {talent} · {enemy}',
-    titleLineNoEnemy: '预言 {date} · 禁用 {skill} · 禁用天赋 {talent}',
-    compactLabel: '预言',
-    compactSkill: '禁用 {skill}',
-    compactTalent: '无{talent}碎片',
-    startBanned: '预言：禁用 {skill}',
-    buffs: {
-      hp: '{kind} 生命 +{n}%',
-      speed: '{kind} 移动速度 +{n}%',
-      contact: '{kind} 接触伤害 +{n}%',
-      shotSpeed: '{kind} 投射物速度 +{n}%',
-      hopDistance: '{kind} 跳跃距离 +{n}%',
-      rareChance: '稀有敌人出现率 +{n}%',
-    },
-  },
   mastery: {
     title: '{skill} 觉醒！',
     card: '觉醒 — {effect}',
@@ -177,7 +155,7 @@ export const zh: Strings = {
   tuning: {
     title: '平衡',
     icon: '平衡',
-    tabs: { skills: '技能', enemies: '敌人', drops: '掉落', daily: '敌人强化' },
+    tabs: { skills: '技能', enemies: '敌人', drops: '掉落' },
     common: '所有技能通用',
     unlockAt: '{kind} 出现',
     fields: { damage: '伤害', attackSpeed: '每秒攻击', range: '射程', projectileSpeed: '投射物速度', chainCount: '连锁', pierceCount: '贯穿', orbCount: '球数', orbitSpeed: '旋转速度', blastRadius: '爆炸范围', recastChance: '重施几率', droneCount: '无人机数', attackCoeff: '武器攻击力系数', damageScale: '伤害倍率' },
@@ -265,9 +243,6 @@ export const zh: Strings = {
     },
     detailDamageScale: '只作用于{skill}的伤害倍率。在不改动基础伤害的情况下单独加强或削弱这个技能。1为基准。',
     detailAttackCoeff: '决定{skill}吸收多少武器攻击力的系数。技能伤害为基础伤害 + 武器攻击力 × 此值，之后再乘以增加和增幅。为1时完整吸收武器攻击力。',
-    detailDailyScale: '预言抽中「{buff}」的那天，该属性所乘的倍率。1.5 即 +50%。标题画面和战斗中显示的数值也随此值变化。',
-    detailDailyOn: '决定预言是否可以抽中「{buff}」。关闭后任何一天都不会出现，那些天会从开启的项目中重新抽取。',
-    dailyOn: '{buff} · 使用',
     on: '开',
     off: '关',
     detailUnlock: '{kind}的出现时间：对局时间超过这个值后，{kind}才会进入刷怪列表。',
@@ -487,7 +462,6 @@ export const zh: Strings = {
       '把鼠标放在技能图标上，可以看到该技能 DPS 的计算。',
       '在暂停菜单保存并退出，下次按开始游戏即可继续这一局。',
       '打开作战手册后，会按设定的顺序替你选择技能、强化和天赋碎片。每个列表可单独开启，战斗中也能在暂停菜单里修改。',
-      '今日预言每天 {rankResetHour}:00（韩国时间）更换。被禁用的技能不会在当天开始的对局中出现。',
       '看到古代兵器淡红色的瞄准线时，请离开那条线。激光会一直延伸到世界尽头。',
       '在古代兵器附近脚下出现红色标记时，它马上就会跳落到那里。',
       '稀有掉落的剑：古代兵器的{swordBoss}（{swordBossChance}）、奇美拉的{swordChimera}（{swordChimeraChance}）、逃亡者的{swordFugitive}（{swordFugitiveChance}）。',
@@ -972,7 +946,6 @@ export const zh: Strings = {
     inventory: '背包',
     ranking: '排行榜',
     autoPick: '作战手册',
-    prophecy: '预言',
   },
 
   guide: {
@@ -1002,7 +975,7 @@ export const zh: Strings = {
           lines: [
             '用 WASD 或方向键移动。',
             '按 Esc 或左上角按钮暂停。',
-            '把鼠标移到左上角的技能图标上会显示该技能的 DPS 计算式，移到旁边的效果图标（装备 · 骨头 · 天赋碎片 · 预言等）上会显示效果，移到稀有敌人上会显示属性。查看期间战斗会暂停。',
+            '把鼠标移到左上角的技能图标上会显示该技能的 DPS 计算式，移到旁边的效果图标（装备 · 骨头 · 天赋碎片等）上会显示效果，移到稀有敌人上会显示属性。查看期间战斗会暂停。',
           ],
         },
         {
@@ -1098,7 +1071,7 @@ export const zh: Strings = {
       getSkills: [
         {
           title: '第一个技能',
-          lines: ['开局从所有技能中选一个。没有基础攻击，这个技能就是这一局的主技能。被今日预言禁用的技能以灰色卡片显示，无法选择。'],
+          lines: ['开局从所有技能中选一个。没有基础攻击，这个技能就是这一局的主技能。'],
         },
         {
           title: '技能掉落',
@@ -1402,17 +1375,6 @@ export const zh: Strings = {
           lines: [
             '在战斗准备界面可以一次性开关三个列表。',
             '战斗中可在暂停菜单的作战手册里逐个开关列表或调整顺序，修改立即对本局和之后的对局生效。',
-          ],
-        },
-      ],
-      prophecy: [
-        {
-          title: '今日预言',
-          lines: [
-            '每次排行榜重新开始时（每天 {rankResetHour}:00，韩国时间）会决定当天的三条规则：禁用技能一个、禁用天赋一个、强化敌人一种。没有任何好处。',
-            '禁用技能在任何地方都不会出现，在第一个技能的画面中以灰色卡片显示。禁用天赋的碎片不会掉落。被强化的敌人会有一项能力提升。',
-            '适用于当天开始的所有对局，即使对局跨过重置时间，也遵循开始那天的规则。',
-            '可在标题画面的预言栏（点击查看全文）、第一个技能的画面和战斗中的效果图标中查看。',
           ],
         },
       ],

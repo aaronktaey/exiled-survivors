@@ -18,7 +18,6 @@ import {
   ALTAR,
   BALANCE,
   BONES,
-  DAILY_RULES,
   BOSS,
   DIALS,
   DIAL_PATHS,
@@ -47,7 +46,7 @@ import { devToolsAllowed } from '@/systems/DevAccess';
 type Listener = (path: string, was: number, now: number) => void;
 
 const ROOTS: Record<string, unknown> = {
-  ALTAR, BALANCE, BONES, BOSS, DAILY_RULES, DIFFICULTY, ENEMY_KINDS, GEAR, MAGNET, MANGO, ORBS, PLAYER, POTION, RARE,
+  ALTAR, BALANCE, BONES, BOSS, DIFFICULTY, ENEMY_KINDS, GEAR, MAGNET, MANGO, ORBS, PLAYER, POTION, RARE,
   SKILL_BASE, SKILL_DROP, SKILL_PICK, SPAWN, SPAWN_TABLE, UPGRADE_PERCENT,
 };
 

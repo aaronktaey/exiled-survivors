@@ -7,7 +7,7 @@ import { writeFileSync } from 'node:fs';
 // notices when a new name, line or button forgot to come along.
 //
 // Rewritten for 0.153 (the language choice back on): it walks the title as
-// it is now — 게임 시작 and its icons, the prophecy line — every screen an
+// it is now — 게임 시작 and its icons — every screen an
 // icon opens, every tab they have, and a run from its first pick to its end.
 // Each step that fails to open its screen is reported as such, so a renamed
 // method can no longer make the walk see nothing and pass.
@@ -113,10 +113,6 @@ for (const lang of ['en', 'ja', 'zh']) {
   await ev(STOCK);
   await cdp.send('Page.reload', {});
   await menuUp();
-  // The prophecy line, as the title shows it on a day with rules.
-  await ev(`(() => { window.__dailyOn = true; window.game.scene.getScene('MenuScene').scene.restart(); return 1; })()`);
-  await sleep(300);
-  await menuUp();
   await sleep(600);
   await take('title');
   if (lang === 'en') await shot('locale-00-title-en');
@@ -189,7 +185,7 @@ for (const lang of ['en', 'ja', 'zh']) {
     }
   }
   if (await open('TuningScene', press('tuning'), 'balance')) {
-    for (const tab of ['enemies', 'drops', 'daily']) {
+    for (const tab of ['enemies', 'drops']) {
       await ev(`(() => { const s = window.game.scene.getScene('TuningScene'); s.scene.restart({ ...s.payload, tab: '${tab}' }); return 1; })()`);
       await sleep(600);
       await take(`balance ${tab}`);
@@ -232,7 +228,7 @@ for (const lang of ['en', 'ja', 'zh']) {
   if (await open('SkillPickScene', `const s = window.game.scene.getScene('GameScene'); s.player.setInvulnerable(true); s.openStartPick()`, 'first skill pick')) {
     await cdp.until(`window.game.scene.getScene('SkillPickScene').unlocked === true`, 8000, 100);
     if (lang === 'en') await shot('locale-02-skillpick-en');
-    await ev(`(() => { const p = window.game.scene.getScene('SkillPickScene'); p.pick(p.cards.findIndex((c) => !c.banned)); return 1; })()`);
+    await ev(`(() => { const p = window.game.scene.getScene('SkillPickScene'); p.pick(0); return 1; })()`);
     await cdp.until(`!window.game.scene.isActive('SkillPickScene')`, 8000, 100);
     await sleep(300);
   }
@@ -246,7 +242,7 @@ for (const lang of ['en', 'ja', 'zh']) {
     s.combat.dropOrbAt(s.player.x - 120, s.player.y, 'engrave');
     s.combat.dropBoneAt(s.player.x - 120, s.player.y + 60, 'tailbone');`, 400);
   if (lang === 'en') await shot('locale-03-run-en');
-  // Every effect on the HUD (the weapon, the prophecy, …), its card as a touch opens it: no hold.
+  // Every effect on the HUD (the weapon, the bones, …), its card as a touch opens it: no hold.
   const effects = await ev(`window.game.scene.getScene('GameScene').hud.effects.length`);
   if (!(effects > 0)) unopened.push('run: no effect icons');
   for (let i = 0; i < effects; i++) {

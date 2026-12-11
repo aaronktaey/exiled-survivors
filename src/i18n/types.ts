@@ -44,9 +44,7 @@ export type GuideTabId =
   | 'bones'
   | 'passives'
   | 'inventory'
-  | 'ranking'
-  /** 오늘의 예언 (0.153's guide). */
-  | 'prophecy';
+  | 'ranking';
 
 export interface Strings {
   /** What this language calls itself, for the 설정 row. */
@@ -215,42 +213,6 @@ export interface Strings {
     /** What a critical hit is worth, {n} points more (0.167: 광선). */
     readonly critMultiplier: string;
   };
-  /** 오늘의 규칙 (0.126): a ranking day's banned skill, banned 재능 and strengthened enemy. */
-  readonly daily: {
-    /** {date} */
-    readonly title: string;
-    /** {month} {day} {weekday} */
-    readonly date: string;
-    /** Sunday first. */
-    readonly weekdays: readonly string[];
-    /** {skill} */
-    readonly bannedSkill: string;
-    /** {talent} */
-    readonly bannedTalent: string;
-    /** {enemy} */
-    readonly enemy: string;
-    /** One line for the title: {date} {skill} {talent} {enemy}. */
-    readonly titleLine: string;
-    /** The same, on a day with every strengthened enemy switched off: {date} {skill} {talent}. */
-    readonly titleLineNoEnemy: string;
-    /** 예언 on the title, small (0.150): the word before the rules, */
-    readonly compactLabel: string;
-    /** the banned skill ({skill}) */
-    readonly compactSkill: string;
-    /** and the banned talent ({talent}), each short. */
-    readonly compactTalent: string;
-    /** On the first skill's cards: {skill}. */
-    readonly startBanned: string;
-    /** A strengthened enemy by stat: {kind} {n}. */
-    readonly buffs: {
-      readonly hp: string;
-      readonly speed: string;
-      readonly contact: string;
-      readonly shotSpeed: string;
-      readonly hopDistance: string;
-      readonly rareChance: string;
-    };
-  };
   readonly mastery: {
     /** The banner when it happens: {skill}. */
     readonly title: string;
@@ -293,7 +255,7 @@ export interface Strings {
     readonly title: string;
     /** Under the title icon and on the pause menu. */
     readonly icon: string;
-    readonly tabs: { readonly skills: string; readonly enemies: string; readonly drops: string; readonly daily: string };
+    readonly tabs: { readonly skills: string; readonly enemies: string; readonly drops: string };
     /** The page that holds the dials for every skill at once. */
     readonly common: string;
     /** A kind's 등장 시점 dial (SPAWN_TABLE): {kind}. */
@@ -339,11 +301,6 @@ export interface Strings {
     readonly detailDamageScale: string;
     /** A skill's 무기 공격력 계수 dial (BALANCE.attackCoeff, 0.122): {skill}. */
     readonly detailAttackCoeff: string;
-    /** 적 강화 (0.127): {buff}. */
-    readonly detailDailyScale: string;
-    readonly detailDailyOn: string;
-    /** A switch's knob label: {buff}. */
-    readonly dailyOn: string;
     readonly on: string;
     readonly off: string;
     /** An 등장 시점 (SPAWN_TABLE) — {kind}. */

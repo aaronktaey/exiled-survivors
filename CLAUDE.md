@@ -79,7 +79,7 @@ wrong shape.
 ## The test harness
 
 `tests/` drives a real Chrome over CDP against the dev server and checks the
-running game, not units. 52 suites, all in the run below, ~1500 checks. It is the only thing that has
+running game, not units. 51 suites, all in the run below, ~1500 checks. It is the only thing that has
 caught most of what has gone wrong here, so run all of it before every commit.
 
 ```sh
@@ -93,7 +93,7 @@ node run-all.mjs test-full test-skills test-balance test-chain test-ice \
   test-ranking test-skillpick test-mango test-web test-loadout \
   test-carry test-api test-account test-live test-filter test-mastery \
   test-tuning test-terrain test-chimera test-seal test-gift test-held \
-  test-shard test-village test-daily test-autopick test-i18n test-locale \
+  test-shard test-village test-autopick test-i18n test-locale \
   test-errors
 ```
 
@@ -535,45 +535,19 @@ Read `git log` for what changed and when. What is not in the log:
   To look at the live database: `npm run db -- "SELECT * FROM daily_best"`
   (read-only queries only, unless the user asks; the dashboard's D1 console
   works too).
-- **예언 — 오늘의 규칙 until 0.127 (0.126, the user's design, 2026-10-25).**
-  Shown as 오늘의 예언 (Today's prophecy · 今日の予言 · 今日预言); the code
-  still says daily rules. Every ranking day
-  from `DAILY_RULES.since` (2026-10-26 05:00 KST) lays three rules on every
-  run started that day: one banned skill (never offered — `offeredSkills`),
-  one banned 재능 (its 파편 never drop — weight 0 in the `shardWeight` hook,
-  and off the shard-pick cards) and one strengthened enemy. No good effects,
-  and the same three every day of it (the user's word). `config/daily.ts` is
-  pure (the Worker imports it): `dailyRulesFor(dayStart)` draws from the
-  day's own hash, never the day before's pick; the pools are listed there
-  (test-daily checks they match SKILL_BASE and TALENT_SHARD.stats — a new
-  skill goes in `DAILY_RULES.skills`). The enemy buffs are only the eight the
-  user picked; a new one needs their say. Each buff's `scale` and `on` are dials on the
-  밸런스 panel's 적 강화 tab (0.127, the user's ask; tab `daily`, kind
-  `toggle` — a press flips it, 켬/끔): the draw skips a buff that is off (the
-  days it fell on draw again from the rest; none on → no enemy rule) and
-  every text players read is built from the live `scale`. The title's line
-  redraws when the shared values arrive. The Worker reads the table without
-  the overrides — it only checks the banned skill, which is drawn apart. `systems/DailyRules.ts` holds the
-  run's set (module scope): GameScene.init `begin`s it with the day the run
-  started (`SavedRun.rulesDay`, so a run crossing 05:00 keeps its rules), and
-  Enemy (hp, speed at spawn; contact; the 사수's shot speed; hop distance) and
-  SpawnDirector (rare chance) ask `enemyScale(kind, stat)`. Shown on the
-  title as one thin framed line over 게임 시작 (0.150, the user's ask: 0.127's
-  plate took too much of the screen) — the debuff icon, then
-  `dailyRuleText(...).compact` (예언 · X 금지 · Y 파편 없음 · the buff), a second
-  line only where one does not fit; a tap toasts the whole prophecy
-  (`MENU.prophecy`, `MenuScene.addProphecyLine`; the village's line is at
-  the bottom; `dailyLine` is its words either way), on the first skill's screen as the banned skill's own card, greyed
-  and not takeable, with the prophecy written over it
-  (`SkillPickData.prophecy`, `SkillPickScene.bannedCard`), in the start
-  pick's subtitle, and as a HUD debuff icon (`TEXTURES.dailyRules`).
-  The run hands in `RunDetail.rules`; the Worker refuses one that held that
-  day's banned skill (`brokeDailyRules`: the run's day if today or
-  yesterday, else today's). test-api pins the day with the test-only
-  `DAILY_DAY` var (honoured with AUTH_TEST). The harness sees no rules unless
-  a page sets `window.__dailyOn` (`__dailyDay` picks the day); the dev
-  server shows the first day's rules before it starts. `window.dailyRules`
-  is the dev handle.
+- **No 예언 since 0.169 (the user's word, 2026-12-11: "쓸모가 없는거같아").**
+  오늘의 규칙 / 오늘의 예언 (0.126–0.168: every ranking day one banned skill,
+  one banned 재능 and one strengthened enemy) went whole: `config/daily.ts`,
+  `systems/DailyRules.ts`, the title's line, the banned card on the first
+  skill's screen, the HUD debuff icon, the guide's tab and tip, the 밸런스
+  panel's 적 강화 tab, the Worker's banned-skill check (`brokeDailyRules`,
+  the `DAILY_DAY` test var) and test-daily. It is in git (c0e2f6b is 0.167)
+  if it is ever wanted back. Left behind on purpose: a save's `rulesDay` and
+  a run's `RunDetail.rules` from an older build are simply not read (the
+  Worker's `cleanDetail` drops the field); the server's `tuning` row may
+  still hold `DAILY_RULES.*` paths, which do nothing (`Tuning.apply` lays
+  over only dials); the `toggle` dial kind stays for a dial that wants it,
+  none does now. A new skill or 재능 no longer has a pool to join.
 - **도파민 (0.127, the user's ask).** `systems/Celebrate.ts`: `sparkleBurst`,
   `glowPulse` and `jackpot` (a glow and the `big` burst), short-lived Images
   on tweens, numbers in `CELEBRATE` (visuals.ts), the `TEXTURES.sparkle`
@@ -856,9 +830,7 @@ Read `git log` for what changed and when. What is not in the log:
   `critMultiplier` hook). Picks 피해 · 공격속도 · 범위 (its range, not an
   area: `areaScale` does not widen it). Its summary carries `{beamStep}`
   `{beamMax}`, filled by `skillSummary`. Sound borrows 공허구체's. None of
-  the numbers were the user's — theirs to retune. It joined the 예언's
-  skill pool through `DAILY_RULES.skillsSince` (from 12/12's day), the way
-  a 재능 does: a skill added later should do the same. The four the user
+  the numbers were the user's — theirs to retune. The four the user
   did not pick, if asked for: 지뢰 (laid as the survivor walks), 회전 칼날
   (out and back), 방벽 (a shield that bursts), 산탄 (a cone).
 - **Trial skills (0.96).** `SKILL_TRIAL` (balance.ts) names skills offered
@@ -980,7 +952,7 @@ Read `git log` for what changed and when. What is not in the log:
   the admin's draft (`TUNING.draftKey`, in `ACCOUNT.localOnly`, applied at
   once). `PUT /api/balance` is admin-only (`ADMIN_USERS`) and checks paths and
   ranges (server/tuning.ts, D1 table `tuning`, migration 0005).
-  Four tabs since 0.127: 스킬 · 적 · 드랍 · 적 강화 (오늘의 규칙's buffs).
+  Three tabs: 스킬 · 적 · 드랍 (a fourth, 적 강화, went with the 예언 in 0.169).
   `TuningScene` is the panel: the title's 밸런스 icon and a pause row, both
   only when `devToolsAllowed()`. Most numbers are read where used, so a turn
   needs nothing more; a skill's stats were copied on pickup, so
@@ -1345,9 +1317,7 @@ Read `git log` for what changed and when. What is not in the log:
   heal of a maxed skill is the same. The 재능 포션 회복량 (`potionHeal`, a
   shard stat and the `shardPotionHeal` line) adds `TALENT_SHARD.potionHeal`
   (1) a shard to it — flat, not a multiplier, through the `potionHeal`
-  combat hook. It joined the 예언's talent pool through
-  `DAILY_RULES.talentsSince` (from 10/27's day), so the day it shipped kept
-  the rules it had shown; a 재능 added later should do the same.
+  combat hook.
 - **The weapon in hand takes no 구슬 (0.140, the user's ask).**
   `canTakeOrb` beside `canSalvage`: the 인벤토리's buttons and `OrbScene`
   (`orbUse.equipped` says why). The one in hand still goes into nothing a
@@ -1474,7 +1444,7 @@ Read `git log` for what changed and when. What is not in the log:
   lays the next lot under them (`showMore`, `pending`). The guide's tabs are
   short and still drawn whole. Anything that lists a growing history should
   page the same way.
-- **The guide is chapters → tabs → cards** (전술 교본 · 예언 tabs since 0.153;
+- **The guide is chapters → tabs → cards** (a 전술 교본 tab since 0.153;
   the copy was brought up to the game then — keep it so: a feature that
   changes what a player does gets its line in the guide, a tip if it is a
   trick) (`src/content/guide.ts`,

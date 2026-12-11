@@ -14,9 +14,6 @@ export const COLORS = {
   /** Same ink as a number, for shapes. */
   textFill: 0xeef0ff,
   muted: "#a7a9d4",
-  /** 오늘의 규칙 (0.126): a warning amber, so the day's line reads as a condition, not a menu item. */
-  daily: "#f0a24a",
-  dailyFill: 0xf0a24a,
   /** Light enough to read as text on the night ground; the fill is nearer the logo's own violet. */
   accent: "#a397ff",
   /** Same accent as a number, for shapes (text takes the string form). */
@@ -286,8 +283,6 @@ export const TEXTURES = {
   webIcon: "tex-web-icon",
   /** 도파민 (0.127): a four-point sparkle (systems/Celebrate.ts). */
   sparkle: "tex-sparkle",
-  /** 오늘의 규칙 among the survivor's effects (0.126): a no-entry sign. */
-  dailyRules: "tex-daily-rules",
   /** 2위 and 3위: the same cup in silver and bronze. */
   trophySilver: "tex-trophy-silver",
   trophyBronze: "tex-trophy-bronze",
@@ -788,15 +783,6 @@ export const MENU = {
   /** Six rows have to fit under the logo, so the buttons are compact. */
   buttonHeight: 40,
   buttonGap: 8,
-  /** 예언's line in the village (0.126), this far above the bottom. */
-  dailyLineFromBottom: 50,
-  /**
-   * 예언 on the title (0.150, the user's ask: the 0.127 plate took too much of
-   * the screen): one framed line under the ranking, a second only where one
-   * would not fit, as wide as it needs up to `maxWidth`. Tapping it says the
-   * whole prophecy in a toast.
-   */
-  prophecy: { maxWidth: 560, gap: 12, padX: 10, padY: 5, icon: 18, pulseMs: 900 },
   /** On a phone the corner icons sit under 게임 시작 (0.150), this far below it. */
   iconsGap: 18,
   /** Side of one logo unit, in screen px (NOX is three units a cell, SURVIVORS one). */

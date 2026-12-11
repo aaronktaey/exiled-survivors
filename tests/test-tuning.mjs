@@ -64,9 +64,7 @@ const shipped = await ev(`(() => {
     ...Object.keys(c.GEAR).filter((id) => c.GEAR[id].fromKind).map((id) => 'GEAR.' + id + '.fromKind.chance'),
     ...Object.keys(c.SKILL_BASE).flatMap((id) => [
       ...Object.keys(c.SKILL_BASE[id]).filter((stat) => c.SKILL_BASE[id][stat] > 0).map((stat) => 'SKILL_BASE.' + id + '.' + stat),
-      'BALANCE.attackCoeff.' + id, 'BALANCE.damageScale.' + id]),
-    // 적 강화 (0.127): each strengthened enemy's multiplier and its switch.
-    ...c.DAILY_RULES.enemyBuffs.flatMap((_, i) => ['DAILY_RULES.enemyBuffs.' + i + '.scale', 'DAILY_RULES.enemyBuffs.' + i + '.on'])];
+      'BALANCE.attackCoeff.' + id, 'BALANCE.damageScale.' + id])];
   const value = (path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), c);
   return { missing: want.filter((p) => !paths.has(p)), loose: [...paths].filter((p) => typeof value(p) !== 'number'),
            extra: [...paths].filter((p) => !want.includes(p)) };

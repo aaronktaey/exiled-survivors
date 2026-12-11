@@ -124,28 +124,6 @@ export const ja: Strings = {
     potionChanceScale: 'ポーションのドロップ率 {n}% 増幅',
     critMultiplier: 'クリティカルダメージ +{n}%p',
   },
-  daily: {
-    title: '予言 · {date}',
-    date: '{month}/{day}（{weekday}）',
-    weekdays: ['日', '月', '火', '水', '木', '金', '土'],
-    bannedSkill: '禁止スキル：{skill}',
-    bannedTalent: '禁止才能：{talent}（欠片が出ない）',
-    enemy: '強化された敵：{enemy}',
-    titleLine: '予言 {date} · 禁止 {skill} · 禁止才能 {talent} · {enemy}',
-    titleLineNoEnemy: '予言 {date} · 禁止 {skill} · 禁止才能 {talent}',
-    compactLabel: '予言',
-    compactSkill: '{skill} 禁止',
-    compactTalent: '{talent}の欠片なし',
-    startBanned: '予言：{skill} 禁止',
-    buffs: {
-      hp: '{kind} 体力 +{n}%',
-      speed: '{kind} 移動速度 +{n}%',
-      contact: '{kind} 接触ダメージ +{n}%',
-      shotSpeed: '{kind} 投射体速度 +{n}%',
-      hopDistance: '{kind} 跳躍距離 +{n}%',
-      rareChance: 'レア敵の出現率 +{n}%',
-    },
-  },
   mastery: {
     title: '{skill} 覚醒!',
     card: '覚醒 — {effect}',
@@ -177,7 +155,7 @@ export const ja: Strings = {
   tuning: {
     title: 'バランス',
     icon: 'バランス',
-    tabs: { skills: 'スキル', enemies: '敵', drops: 'ドロップ', daily: '敵の強化' },
+    tabs: { skills: 'スキル', enemies: '敵', drops: 'ドロップ' },
     common: '全スキル共通',
     unlockAt: '{kind} 出現',
     fields: { damage: 'ダメージ', attackSpeed: '毎秒攻撃', range: '射程', projectileSpeed: '投射物速度', chainCount: '連鎖', pierceCount: '貫通', orbCount: '球の数', orbitSpeed: '回転速度', blastRadius: '爆発範囲', recastChance: '再発動確率', droneCount: 'ドローン数', attackCoeff: '武器攻撃力係数', damageScale: 'ダメージ倍率' },
@@ -265,9 +243,6 @@ export const ja: Strings = {
     },
     detailDamageScale: '{skill}だけに掛かるダメージ倍率です。基本ダメージはそのままにこのスキルだけを強く・弱くする時に使います。1が基準です。',
     detailAttackCoeff: '{skill}が武器の攻撃力をどれだけ受け取るかを決める係数です。スキルのダメージは基本ダメージ + 武器攻撃力 × この値で、その上に増加と増幅が掛かります。1なら武器攻撃力をそのまま受け取ります。',
-    detailDailyScale: '予言で「{buff}」が選ばれた日に、その能力値に掛かる倍率です。1.5なら +50%。タイトルや戦闘中に表示される数値もこの値に従います。',
-    detailDailyOn: '「{buff}」を予言で選ぶかどうかを決めます。オフにするとどの日にも出ず、その日は有効なものから選び直されます。',
-    dailyOn: '{buff} · 使用',
     on: 'オン',
     off: 'オフ',
     detailUnlock: '{kind}の出現時刻です。プレイ時間がこれを過ぎると{kind}がスポーン表に入ります。',
@@ -487,7 +462,6 @@ export const ja: Strings = {
       'スキルのアイコンにマウスを乗せると、そのスキルの DPS の計算が見られます。',
       '一時停止から保存して終わると、次回ゲーム開始でその回を続けられます。',
       '作戦書をオンにすると、スキル・強化・才能の欠片を決めておいた順に代わりに選びます。リストごとにオンにでき、戦闘中も一時停止から変えられます。',
-      '今日の予言は毎日 {rankResetHour} 時（韓国時間）に変わります。禁止スキルはその日に始めた回では出てきません。',
       '古代兵器の赤い照準線が見えたら線の外へ。レーザーは世界の端まで届きます。',
       '古代兵器の近くで足元に赤い印が出たら、すぐにそこへ飛び降りてきます。',
       'まれに落ちる剣：古代兵器の{swordBoss}（{swordBossChance}）、キメラの{swordChimera}（{swordChimeraChance}）、逃亡者の{swordFugitive}（{swordFugitiveChance}）。',
@@ -972,7 +946,6 @@ export const ja: Strings = {
     inventory: 'インベントリ',
     ranking: 'ランキング',
     autoPick: '作戦書',
-    prophecy: '予言',
   },
 
   guide: {
@@ -1002,7 +975,7 @@ export const ja: Strings = {
           lines: [
             'WASD または方向キーで移動します。',
             'Esc または左上のボタンで一時停止します。',
-            '左上のスキルアイコンにマウスを乗せるとそのスキルの DPS の計算式が、その横の効果アイコン（装備・骨・才能の欠片・予言など）に乗せると効果が、レア敵に乗せると属性が出ます。読んでいる間は戦闘が止まります。',
+            '左上のスキルアイコンにマウスを乗せるとそのスキルの DPS の計算式が、その横の効果アイコン（装備・骨・才能の欠片など）に乗せると効果が、レア敵に乗せると属性が出ます。読んでいる間は戦闘が止まります。',
           ],
         },
         {
@@ -1100,7 +1073,7 @@ export const ja: Strings = {
       getSkills: [
         {
           title: '最初のスキル',
-          lines: ['開始時にすべてのスキルから1つを選びます。基本攻撃はなく、このスキルがその回のメインスキルになります。今日の予言で禁止されたスキルは灰色のカードで出て、選べません。'],
+          lines: ['開始時にすべてのスキルから1つを選びます。基本攻撃はなく、このスキルがその回のメインスキルになります。'],
         },
         {
           title: 'スキルのドロップ',
@@ -1408,17 +1381,6 @@ export const ja: Strings = {
           lines: [
             '戦闘準備の画面で3つのリストをまとめてオンオフできます。',
             '戦闘中は一時停止メニューの作戦書で、リストごとのオンオフや順番の変更ができ、変えた内容はすぐにその回と次の回に適用されます。',
-          ],
-        },
-      ],
-      prophecy: [
-        {
-          title: '今日の予言',
-          lines: [
-            'ランキングが新しく始まるたびに（毎日 {rankResetHour}:00、韓国時間）その日のルールが3つ決まります：禁止スキル1つ、禁止才能1つ、強化された敵1つ。良い効果はありません。',
-            '禁止スキルはどこにも出ず、最初のスキルの画面では灰色のカードで見えます。禁止才能はその才能の欠片が落ちません。強化された敵はその種類の能力値が1つ上がります。',
-            'その日に始めたすべての回に適用され、回が翌日にまたがっても始めた日のルールに従います。',
-            'タイトル画面の予言の行（押すと全文）、最初のスキルの画面、戦闘中の効果アイコンで確認できます。',
           ],
         },
       ],

@@ -16,9 +16,8 @@ import {
   ICON_SPOTLIGHT,
 } from '@/config';
 import { PATCH_NOTES } from '@/content/patchNotes';
-import { dailyRuleText, fill, gearName, t } from '@/i18n';
+import { fill, gearName, t } from '@/i18n';
 import { drawNightSky } from '@/systems/NightSky';
-import { dailyRules } from '@/systems/DailyRules';
 import { bgm } from '@/systems/Bgm';
 import { IconBar, type IconButton } from '@/systems/IconBar';
 import { BoneScene } from '@/scenes/BoneScene';
@@ -90,12 +89,8 @@ export class MenuScene extends Phaser.Scene {
     const { width, height } = this.scale;
 
     // 생존자 마을 on the dev server (VILLAGE.devOnly); the menu everywhere else.
-    this.dailyLine = undefined;
-    this.prophecyFrame = undefined;
-    this.prophecyIcon = undefined;
     if (villageOn()) {
       this.buildVillage();
-      this.addVillageProphecy(width, height);
     } else {
       this.buildMenu(width, height);
     }
@@ -110,13 +105,9 @@ export class MenuScene extends Phaser.Scene {
       }
       this.icons.refresh();
     });
-    // Everyone's newest 밸런스 values are taken here, between runs — and
-    // 오늘의 규칙's line follows them (its 적 강화 are dials, 0.127).
+    // Everyone's newest 밸런스 values are taken here, between runs.
     tuning.settle();
     void tuning.load(this.game);
-    this.refreshDailyLine();
-    const unwatchTuning = tuning.onChange(() => this.refreshDailyLine());
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, unwatchTuning);
     const unwatchSync = cloudSave.onChange(() => this.icons.refresh());
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       unwatchAccount();
@@ -149,131 +140,13 @@ export class MenuScene extends Phaser.Scene {
     bgm.start(this);
   }
 
-  /**
-   * 예언 (0.126): what a run started now plays under. On the title one small
-   * framed line since 0.150 (the user's ask: the 0.127 plate took too much of
-   * the screen); in the village a line at the foot. `dailyLine` is its words.
-   * Public for tests.
-   */
-  public dailyLine?: Phaser.GameObjects.Text;
-  private prophecyFrame?: Phaser.GameObjects.Rectangle;
-  private prophecyIcon?: Phaser.GameObjects.Image;
-  /** How wide the title's line may grow. */
-  private prophecyRoom = 0;
-
-  /** The prophecy reworded, after the dials it reads have moved. */
-  private refreshDailyLine(): void {
-    const rules = dailyRules.today();
-    if (!this.dailyLine || !rules) {
-      return;
-    }
-    if (this.prophecyFrame) {
-      const { x, y } = this.prophecyFrame;
-      this.setProphecyText();
-      this.placeProphecy(x, y);
-      return;
-    }
-    this.dailyLine.setScale(1).setText(dailyRuleText(rules).short);
-    fitText(this.dailyLine, this.scale.width - 40, 0);
-  }
-
-  /** The village's line, at the foot of the yard. */
-  private addVillageProphecy(width: number, height: number): void {
-    const rules = dailyRules.today();
-    if (!rules) {
-      return;
-    }
-    this.dailyLine = fitText(
-      this.add
-        .text(width / 2, height - MENU.dailyLineFromBottom, dailyRuleText(rules).short, {
-          fontFamily: 'system-ui, sans-serif',
-          fontSize: TEXT.size.hint,
-          color: COLORS.daily,
-        })
-        .setOrigin(0.5)
-        .setDepth(DEPTH.ui),
-      width,
-    );
-  }
-
-  /**
-   * The title's prophecy: the day's mark, then the rules in a word or two
-   * each, in a thin frame — on two lines only where one will not fit. A tap
-   * says the whole of it. Built before the title is laid, so its height is
-   * known; returns it (0 on a day without rules).
-   */
-  private addProphecyLine(maxWidth: number): number {
-    const rules = dailyRules.today();
-    if (!rules) {
-      return 0;
-    }
-    this.prophecyRoom = maxWidth;
-    this.prophecyFrame = this.add
-      .rectangle(0, 0, 10, 10, COLORS.panel, 0.85)
-      .setStrokeStyle(2, COLORS.dailyFill, 1)
-      .setDepth(DEPTH.ui)
-      .setData('flat', true);
-    this.tweens.add({ targets: this.prophecyFrame, strokeAlpha: 0.35, duration: MENU.prophecy.pulseMs, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.prophecyIcon = this.add.image(0, 0, TEXTURES.dailyRules).setDepth(DEPTH.ui + 1);
-    this.dailyLine = this.add
-      .text(0, 0, '', { fontFamily: 'system-ui, sans-serif', fontSize: TEXT.size.hint, color: COLORS.daily, align: 'center' })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.ui + 1);
-    this.setProphecyText();
-    this.prophecyFrame.setInteractive({ useHandCursor: true });
-    this.prophecyFrame.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
-      const today = dailyRules.today();
-      if (today) {
-        const text = dailyRuleText(today);
-        this.toast([text.title, ...text.lines].join('\n'));
-      }
-    });
-    return this.prophecyFrame.height;
-  }
-
-  /** Words into the frame, and the frame round them. */
-  private setProphecyText(): void {
-    const rules = dailyRules.today();
-    const line = this.dailyLine;
-    const frame = this.prophecyFrame;
-    if (!rules || !line || !frame) {
-      return;
-    }
-    const { padX, padY, icon } = MENU.prophecy;
-    const room = this.prophecyRoom - padX * 2 - icon - 6;
-    const { compact } = dailyRuleText(rules);
-    line.setScale(1).setText(compact.join(' · '));
-    // Too wide for one line: as much as fits on the first, the rest under it.
-    let first = compact.length;
-    while (line.width > room && first > 1) {
-      first -= 1;
-      line.setText(`${compact.slice(0, first).join(' · ')}\n${compact.slice(first).join(' · ')}`);
-    }
-    fitText(line, room, 0);
-    const w = Math.min(this.prophecyRoom, line.displayWidth + icon + 6 + padX * 2);
-    const h = Math.max(icon, line.displayHeight) + padY * 2;
-    frame.setSize(w, h);
-    (frame.input?.hitArea as Phaser.Geom.Rectangle | undefined)?.setTo(0, 0, w, h);
-  }
-
-  private placeProphecy(x: number, y: number): void {
-    const frame = this.prophecyFrame;
-    if (!frame || !this.dailyLine || !this.prophecyIcon) {
-      return;
-    }
-    const { padX, icon } = MENU.prophecy;
-    frame.setPosition(x, y);
-    this.prophecyIcon.setDisplaySize(icon, icon).setPosition(x - frame.width / 2 + padX + icon / 2, y);
-    this.dailyLine.setPosition(x + (icon + 6) / 2, y);
-  }
-
   /** The title as a list under the logo, with the corner icons — the title everywhere but the village. */
   private buildMenu(width: number, height: number): void {
     // A night sky to go with the Nox Survivors logo (0.158, the user's ask; a
     // battle ground at random from 0.141 until then).
     drawNightSky(this, width, height);
 
-    // Logo, byline, ranking, prophecy, 게임 시작 and the icons under it are one
+    // Logo, byline, ranking, 게임 시작 and the icons under it are one
     // block, centred in whatever is there — on a phone since 0.150, on a PC
     // too since 0.155 (the user's ask; the corner before). On a screen too short
     // for it all (a phone lying down is 420 high, 0.149) the row closes up,
@@ -284,9 +157,7 @@ export class MenuScene extends Phaser.Scene {
     // First place on the board takes a line under the byline, once there is one.
     // The line is kept even before anyone is on the board: the shared board
     // arrives a moment later, and the menu must not jump when it does.
-    const prophecyH = this.addProphecyLine(Math.min(width - 32, MENU.prophecy.maxWidth));
-    const prophecyRoom = prophecyH > 0 ? prophecyH + MENU.prophecy.gap : 0;
-    const fullBlock = MENU.logoBlockHeight + MENU.championGap + MENU.podiumGap + prophecyRoom;
+    const fullBlock = MENU.logoBlockHeight + MENU.championGap + MENU.podiumGap;
 
     // 인벤토리, 재능 and the rest are icons rather than rows: places you go
     // between runs, not ways out of the title (설정 · 가이드 · 패치노트 too since 0.150).
@@ -305,7 +176,6 @@ export class MenuScene extends Phaser.Scene {
     const source = this.textures.get(TEXTURES.logo).getSourceImage() as { width: number; height: number };
     const logoW = Math.min(source.width * logoScale, width - MENU.logoMargin * 2);
     this.addLogo(width, top + (MENU.logoHeight - logoShrink) / 2, logoW);
-    this.placeProphecy(width / 2, top + blockHeight - prophecyRoom + prophecyH / 2);
 
     const rowY = top + blockHeight + gap;
     this.menu = new MenuList(this, {

@@ -36,7 +36,6 @@ import {
   type EnemyGiantSpec,
 } from '@/config';
 import { enemyName } from '@/i18n';
-import { dailyRules } from '@/systems/DailyRules';
 import { sfx } from '@/systems/Sfx';
 import { silhouetteOf } from '@/systems/Silhouette';
 
@@ -200,8 +199,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   /** Contact damage before a rare's own multipliers. */
   public get contactDamage(): number {
-    // 오늘의 규칙: a strengthened kind may hit harder (0.126).
-    return Math.round(this.spec.contactDamage * dailyRules.enemyScale(this.kind, 'contact'));
+    return Math.round(this.spec.contactDamage);
   }
 
   /**
@@ -331,12 +329,11 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.target = target;
     this.applyAffixes(rare ? rollAffixes(kind) : []);
     // Three things decide what it walks in with: the kind, whatever 속성 it
-    // was born with, and how long the run has already lasted — and, if it is
-    // today's strengthened kind, 오늘의 규칙 (0.126).
+    // was born with, and how long the run has already lasted.
     this.hp = Math.max(
       1,
       Math.round(
-        spec.maxHp * this.hpScale * BALANCE.enemyHpScale * ENEMY_DAMPEN.hp * timeScale * dailyRules.enemyScale(kind, 'hp'),
+        spec.maxHp * this.hpScale * BALANCE.enemyHpScale * ENEMY_DAMPEN.hp * timeScale,
       ),
     );
     this.maxHp = this.hp;
@@ -366,7 +363,6 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.speed =
       spec.speed *
       ENEMY_DAMPEN.speed *
-      dailyRules.enemyScale(kind, 'speed') *
       Phaser.Math.FloatBetween(1 - ENEMY.speedVariance, 1 + ENEMY.speedVariance);
     // Stagger the first shot, or a wave of shooters fires in one volley.
     this.shotCooldownMs = spec.shot ? Phaser.Math.Between(0, spec.shot.cooldownMs) : 0;
@@ -1065,8 +1061,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.hopLeftMs -= dt;
     if (this.hopLeftMs <= 0) {
       this.hopping = !this.hopping;
-      // 오늘의 규칙 can carry a hop further (0.126).
-      const distance = hop.distance * dailyRules.enemyScale(this.kind, 'hopDistance');
+      const distance = hop.distance;
       this.hopLeftMs = this.hopping ? (distance / Math.max(1, this.currentSpeed)) * 1000 : hop.restMs;
       if (this.hopping) {
         const target = this.target;
@@ -1167,7 +1162,7 @@ export class Enemy extends Phaser.Physics.Arcade.Sprite {
         this.hooks?.fireShot(this.x, this.y, angle + offset, {
           ...shot,
           damage: this.rollDamage(shot.damage),
-          speed: shot.speed * dailyRules.enemyScale(this.kind, 'shotSpeed'),
+          speed: shot.speed,
         });
       }
     }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 
-import { DAILY_RULES,
+import {
   BALANCE,
   COLORS,
   DEPTH,
@@ -19,7 +19,7 @@ import { DAILY_RULES,
   type GearId,
   type OrbId,
 } from '@/config';
-import { dailyEnemyText, boneName, boneShort, enemyName, fill, gearName, orbName, orbShort, skillName, t } from '@/i18n';
+import { boneName, boneShort, enemyName, fill, gearName, orbName, orbShort, skillName, t } from '@/i18n';
 import { addBackButton, type BackButton } from '@/systems/BackButton';
 import { fitText } from '@/systems/Layout';
 import { dpsFromStats } from '@/systems/Progression';
@@ -142,8 +142,7 @@ export class TuningScene extends Phaser.Scene {
     );
 
     // 스킬 · 적 · 드랍.
-    // 스킬 · 적 · 드랍 · 적 강화 (0.127).
-    const tabs: DialTab[] = ['skills', 'enemies', 'drops', 'daily'];
+    const tabs: DialTab[] = ['skills', 'enemies', 'drops'];
     const tabGap = Math.min(104, (width - 24) / tabs.length);
     tabs.forEach((tab, i) => {
       const x = width / 2 + (i - (tabs.length - 1) / 2) * tabGap;
@@ -223,11 +222,7 @@ export class TuningScene extends Phaser.Scene {
     this.grid = this.add.container(0, 0).setDepth(DEPTH.ui + 1);
     this.knobs = [];
     const dials = this.dialsShown();
-    let cols = Math.max(1, Math.min(dials.length, Math.floor((width - 24) / CELL_W)));
-    // 적 강화 come in pairs, a multiplier and its switch: a row holds whole pairs.
-    if (this.tab === 'daily' && cols > 1 && cols % 2 === 1) {
-      cols -= 1;
-    }
+    const cols = Math.max(1, Math.min(dials.length, Math.floor((width - 24) / CELL_W)));
     const rows = Math.max(1, Math.floor((height - this.gridTop - 96) / CELL_H));
     // Too many for the window: drawn smaller rather than off the edge.
     const scale = Math.min(1, rows / Math.ceil(dials.length / cols));
@@ -506,11 +501,6 @@ export class TuningScene extends Phaser.Scene {
     if (root === 'BALANCE' && a === 'attackCoeff' && b) {
       return fill(copy.detailAttackCoeff, { skill: skillName(b as SkillId) });
     }
-    if (root === 'DAILY_RULES') {
-      const buff = DAILY_RULES.enemyBuffs[Number(b)];
-      const name = buff ? dailyEnemyText(buff) : dial.path;
-      return fill(dial.kind === 'toggle' ? copy.detailDailyOn : copy.detailDailyScale, { buff: name });
-    }
     if (root === 'SPAWN_TABLE') {
       const row = SPAWN_TABLE[Number(a)];
       return row ? fill(copy.detailUnlock, { kind: enemyName(row.kind) }) : '';
@@ -721,13 +711,6 @@ export class TuningScene extends Phaser.Scene {
     }
     if (root === 'BALANCE' && a === 'attackCoeff') {
       return copy.fields.attackCoeff;
-    }
-    // 적 강화: the buff as players read it — its number follows the dial.
-    if (root === 'DAILY_RULES') {
-      const buff = DAILY_RULES.enemyBuffs[Number(b)];
-      const name = buff ? dailyEnemyText(buff) : dial.path;
-      // The switch sits beside its multiplier: its name without the number.
-      return parts[3] === 'on' ? fill(copy.dailyOn, { buff: name.replace(/\s*\+\d+%/, '') }) : name;
     }
     if (root === 'SPAWN_TABLE') {
       const row = SPAWN_TABLE[Number(a)];

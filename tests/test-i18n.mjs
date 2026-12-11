@@ -199,7 +199,7 @@ const guide = await ev(`(() => {
     chapters: s.chapters.map((c) => c.title).join('/'),
     basics: s.chapters[0].tabs.map((tb) => tb.title).join('/'),
     tabs: s.chapters.flatMap((c) => c.tabs.map((tb) => tb.id)),
-    named: ['Void Orb', 'Shooter', 'Chain Lightning', 'Onigoroshi', 'White Mango', 'Battle Plan', 'Prophecy'].filter((w) => !text.includes(w)),
+    named: ['Void Orb', 'Shooter', 'Chain Lightning', 'Onigoroshi', 'White Mango', 'Battle Plan'].filter((w) => !text.includes(w)),
     numbers: [p(window.config.RARE.chance), p(window.config.SKILL_DROP.chance)].filter((n) => !text.includes(n)),
     hangul: /[\\uac00-\\ud7a3]/.test(text),
   };
@@ -207,7 +207,7 @@ const guide = await ev(`(() => {
 check('the guide is in English, chapters and tabs too',
   guide.chapters === 'Basics/Combat/Skills/Enemies/Items/Progression' && guide.basics === 'The goal/Controls/Mobile/Saving',
   `${guide.chapters} — ${guide.basics}`);
-check('it has the Battle Plan and Prophecy tabs', guide.tabs.includes('autoPick') && guide.tabs.includes('prophecy'), guide.tabs.join(','));
+check('it has the Battle Plan tab, and no Prophecy tab since that went', guide.tabs.includes('autoPick') && !guide.tabs.includes('prophecy'), guide.tabs.join(','));
 check('skills, enemies and items are named in English', guide.named.length === 0 && !guide.hangul, guide.named.join(', '));
 check('the numbers still come from the config', guide.numbers.length === 0, guide.numbers.join(', '));
 await cdp.tap('Escape', 27, 'Escape');

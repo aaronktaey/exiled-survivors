@@ -15,6 +15,28 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.169',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '예언이 없어졌습니다. 금지 스킬 · 금지 재능 · 강화된 적이 더는 없어, 모든 스킬과 모든 재능의 파편이 매일 나옵니다.',
+        '타이틀의 예언 줄, 첫 스킬 화면의 금지 카드, 전투 중 예언 아이콘, 가이드의 예언 탭도 함께 빠졌습니다.',
+      ],
+      en: [
+        'The prophecy is gone. No banned skill, no banned talent and no stronger enemy: every skill and every talent’s shards are there every day.',
+        'The prophecy line on the title, the banned card on the first skill’s screen, the prophecy icon in battle and the guide’s Prophecy tab went with it.',
+      ],
+      ja: [
+        '予言がなくなりました。禁止スキル・禁止才能・強化された敵はもうなく、すべてのスキルとすべての才能の欠片が毎日出ます。',
+        'タイトルの予言の行、最初のスキルの画面の禁止カード、戦闘中の予言アイコン、ガイドの予言タブもなくなりました。',
+      ],
+      zh: [
+        '预言已取消。不再有禁用技能、禁用天赋和强化敌人，所有技能和所有天赋的碎片每天都会出现。',
+        '标题画面的预言栏、第一个技能画面的禁用卡片、战斗中的预言图标、指南的预言标签也一并取消。',
+      ],
+    },
+  },
+  {
     version: '0.167',
     date: '2026-12-11',
     changes: {

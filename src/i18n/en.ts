@@ -124,28 +124,6 @@ export const en: Strings = {
     potionChanceScale: '{n}% more potion drops',
     critMultiplier: 'crit damage +{n} pts',
   },
-  daily: {
-    title: 'Prophecy · {date}',
-    date: '{month}/{day} ({weekday})',
-    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-    bannedSkill: 'Banned skill: {skill}',
-    bannedTalent: 'Banned talent: {talent} (its shards do not drop)',
-    enemy: 'Stronger enemy: {enemy}',
-    titleLine: 'Prophecy {date} · no {skill} · no {talent} talent · {enemy}',
-    titleLineNoEnemy: 'Prophecy {date} · no {skill} · no {talent} talent',
-    compactLabel: 'Prophecy',
-    compactSkill: 'No {skill}',
-    compactTalent: 'No {talent} shards',
-    startBanned: 'Prophecy: no {skill}',
-    buffs: {
-      hp: '{kind} health +{n}%',
-      speed: '{kind} move speed +{n}%',
-      contact: '{kind} contact damage +{n}%',
-      shotSpeed: '{kind} shot speed +{n}%',
-      hopDistance: '{kind} hop distance +{n}%',
-      rareChance: 'Rare enemies +{n}% more often',
-    },
-  },
   mastery: {
     title: '{skill} Awakened!',
     card: 'Awakened — {effect}',
@@ -177,7 +155,7 @@ export const en: Strings = {
   tuning: {
     title: 'Balance',
     icon: 'Balance',
-    tabs: { skills: 'Skills', enemies: 'Enemies', drops: 'Drops', daily: 'Enemy buffs' },
+    tabs: { skills: 'Skills', enemies: 'Enemies', drops: 'Drops' },
     common: 'Every skill',
     unlockAt: '{kind} appears',
     fields: { damage: 'Damage', attackSpeed: 'Attacks/s', range: 'Range', projectileSpeed: 'Shot speed', chainCount: 'Chains', pierceCount: 'Pierce', orbCount: 'Orbs', orbitSpeed: 'Orbit speed', blastRadius: 'Blast radius', recastChance: 'Recast chance', droneCount: 'Drones', attackCoeff: 'Weapon attack coeff.', damageScale: 'Damage ×' },
@@ -265,9 +243,6 @@ export const en: Strings = {
     },
     detailDamageScale: 'A damage multiplier on {skill} alone: makes this one skill stronger or weaker without touching its base damage. 1 is neutral.',
     detailAttackCoeff: 'How much of the weapon’s attack {skill} takes. Its damage is base damage + weapon attack × this, then increased and amplified. At 1 it takes the weapon’s attack whole.',
-    detailDailyScale: 'What the stat is multiplied by on a day whose rules draw “{buff}”. 1.5 is +50%. The number players see on the title and in battle follows it.',
-    detailDailyOn: 'Whether today’s prophecy may draw “{buff}”. Off, no day gets it, and those days draw again from the ones that are on.',
-    dailyOn: '{buff} · in use',
     on: 'On',
     off: 'Off',
     detailUnlock: 'When {kind} first appears: it joins the spawn list once the run clock passes this.',
@@ -487,7 +462,6 @@ export const en: Strings = {
       'Point at a skill’s icon to see how its DPS adds up.',
       'Save and quit from the pause menu, and New Run offers to carry the run on next time.',
       'Switch the Battle Plan on and it picks skills, upgrades and Talent Shards for you in the order you set. Each list has its own switch, and the pause menu changes them mid-run.',
-      'Today’s prophecy changes every day at {rankResetHour}:00 Korea time. The banned skill is never offered in a run started that day.',
       'When an Ancient Weapon shows a faint red aiming line, step off it: the laser reaches the edge of the world.',
       'A red mark under your feet near an Ancient Weapon means it is about to land right there.',
       'Swords only one kind drops: {swordBoss} from an Ancient Weapon ({swordBossChance}), {swordChimera} from a Chimera ({swordChimeraChance}), {swordFugitive} from a Runaway ({swordFugitiveChance}).',
@@ -972,7 +946,6 @@ export const en: Strings = {
     inventory: 'Inventory',
     ranking: 'Ranking',
     autoPick: 'Battle Plan',
-    prophecy: 'Prophecy',
   },
 
   guide: {
@@ -1002,7 +975,7 @@ export const en: Strings = {
           lines: [
             'WASD or the arrow keys to move.',
             'Esc or the button at the top left to pause.',
-            'Hover a skill icon at the top left for how its DPS is worked out, an effect icon beside them (weapon, Bones, Talent Shards, the prophecy…) for what it does, or a rare for its affixes. The fight waits while you read.',
+            'Hover a skill icon at the top left for how its DPS is worked out, an effect icon beside them (weapon, Bones, Talent Shards…) for what it does, or a rare for its affixes. The fight waits while you read.',
           ],
         },
         {
@@ -1100,7 +1073,7 @@ export const en: Strings = {
       getSkills: [
         {
           title: 'The first skill',
-          lines: ['A run starts by choosing any one skill. There is no basic attack: this is the run’s main skill. The skill banned by today’s prophecy shows as a grey card that cannot be taken.'],
+          lines: ['A run starts by choosing any one skill. There is no basic attack: this is the run’s main skill.'],
         },
         {
           title: 'Skill drops',
@@ -1408,17 +1381,6 @@ export const en: Strings = {
           lines: [
             'Prepare for battle switches all three lists on or off at once.',
             'Mid-run, Battle Plan on the pause menu switches each list and changes the order; it holds at once, for this run and the ones after.',
-          ],
-        },
-      ],
-      prophecy: [
-        {
-          title: 'Today’s prophecy',
-          lines: [
-            'Each time the board starts over (every day at {rankResetHour}:00 Korea time) the day draws three rules: one banned skill, one banned talent, and one stronger enemy. None of them helps.',
-            'The banned skill is never offered, and shows as a grey card on the first skill’s screen. The banned talent’s shards do not drop. The stronger enemy has one of its stats raised.',
-            'They hold for every run started that day, and a run that goes past the reset keeps the rules it began with.',
-            'See them on the title screen’s prophecy line (press it for the whole of it), on the first skill’s screen, and as an effect icon in battle.',
           ],
         },
       ],

@@ -350,7 +350,6 @@ export function guideChapters(): readonly GuideChapter[] {
       tab('passives', [...prose('passives', numbers), ...passiveCards()]),
       tab('inventory', prose('inventory', numbers)),
       tab('ranking', prose('ranking', numbers)),
-      tab('prophecy', prose('prophecy', numbers)),
     ]),
   ];
 }

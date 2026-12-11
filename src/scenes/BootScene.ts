@@ -116,7 +116,6 @@ export class BootScene extends Phaser.Scene {
     this.createStrikeIcon();
     this.createTrophyTexture();
     this.createWebIcon();
-    this.createDailyRulesIcon();
     this.createCelebrateTextures();
     this.createFlagTextures();
     this.createLookTextures();
@@ -314,7 +313,7 @@ export class BootScene extends Phaser.Scene {
     g.fillRect(size * 0.2, size * 0.12, size * 0.1, size * 0.74);
     g.fillRect(size * 0.36, size * 0.3, size * 0.34, size * 0.05);
     g.fillRect(size * 0.36, size * 0.4, size * 0.26, size * 0.05);
-    g.fillStyle(COLORS.dailyFill, 1);
+    g.fillStyle(0xf0a24a, 1);
     g.fillPoints(
       [
         new Phaser.Math.Vector2(size * 0.6, size * 0.86),
@@ -1568,18 +1567,6 @@ export class BootScene extends Phaser.Scene {
       g.generateTexture(TEXTURES.sparkle, 32, 32);
       g.destroy();
     }
-  }
-
-  /** 오늘의 규칙 (0.126), as an icon among the survivor's effects: a red no-entry sign. */
-  private createDailyRulesIcon(): void {
-    const size = 32;
-    const c = size / 2;
-    const g = this.add.graphics();
-    g.fillStyle(0x2a1416, 1).fillCircle(c, c, 14);
-    g.lineStyle(4, 0xe0564a, 1).strokeCircle(c, c, 12);
-    g.lineBetween(c - 8, c + 8, c + 8, c - 8);
-    g.generateTexture(TEXTURES.dailyRules, size, size);
-    g.destroy();
   }
 
   /** 거미줄, as an icon among the survivor's effects: spokes and two rings. */

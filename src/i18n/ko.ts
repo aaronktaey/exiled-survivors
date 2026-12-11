@@ -128,28 +128,6 @@ export const ko: Strings = {
     potionChanceScale: '포션 드랍률 {n}% 증폭',
     critMultiplier: '치명타 피해 +{n}%p',
   },
-  daily: {
-    title: '예언 · {date}',
-    date: '{month}/{day}({weekday})',
-    weekdays: ['일', '월', '화', '수', '목', '금', '토'],
-    bannedSkill: '금지 스킬: {skill}',
-    bannedTalent: '금지 재능: {talent} (파편이 나오지 않음)',
-    enemy: '강화된 적: {enemy}',
-    titleLine: '예언 {date} · 금지 {skill} · 금지 재능 {talent} · {enemy}',
-    titleLineNoEnemy: '예언 {date} · 금지 {skill} · 금지 재능 {talent}',
-    compactLabel: '예언',
-    compactSkill: '{skill} 금지',
-    compactTalent: '{talent} 파편 없음',
-    startBanned: '예언: {skill} 금지',
-    buffs: {
-      hp: '{kind} 체력 +{n}%',
-      speed: '{kind} 이동속도 +{n}%',
-      contact: '{kind} 접촉 피해 +{n}%',
-      shotSpeed: '{kind} 투사체 속도 +{n}%',
-      hopDistance: '{kind} 도약 거리 +{n}%',
-      rareChance: '희귀 적 등장 확률 +{n}%',
-    },
-  },
   mastery: {
     title: '{skill} 각성!',
     card: '각성 — {effect}',
@@ -181,7 +159,7 @@ export const ko: Strings = {
   tuning: {
     title: '밸런스',
     icon: '밸런스',
-    tabs: { skills: '스킬', enemies: '적', drops: '드랍', daily: '적 강화' },
+    tabs: { skills: '스킬', enemies: '적', drops: '드랍' },
     common: '모든 스킬 공통',
     unlockAt: '{kind} 등장',
     fields: { damage: '피해', attackSpeed: '초당 공격', range: '사거리', projectileSpeed: '투사체 속도', chainCount: '연쇄', pierceCount: '관통', orbCount: '구체 수', orbitSpeed: '회전 속도', blastRadius: '폭발 범위', recastChance: '재시전 확률', droneCount: '드론 수', attackCoeff: '무기 공격력 계수', damageScale: '피해 배율' },
@@ -269,9 +247,6 @@ export const ko: Strings = {
     },
     detailDamageScale: '{skill}에만 곱해지는 피해 배율입니다. 기본 피해는 그대로 두고 이 스킬만 강하게 또는 약하게 만들 때 씁니다. 1이 기본입니다.',
     detailAttackCoeff: '{skill}{이가} 무기 공격력을 얼마나 받는지 정하는 계수입니다. 스킬 피해는 기본 피해 + 무기 공격력 × 이 값이고, 그 위에 증가와 증폭이 곱해집니다. 1이면 무기 공격력을 그대로 받습니다.',
-    detailDailyScale: '예언에서 「{buff}」 강화가 뽑힌 날 그 능력치에 곱해지는 배율입니다. 1.5면 +50%입니다. 타이틀과 전투 아이콘에 보이는 수치도 이 값을 따릅니다.',
-    detailDailyOn: '「{buff}」 강화를 예언에서 뽑을지 정합니다. 끄면 이 강화는 어떤 날에도 나오지 않고, 그 날들은 켜진 것 중에서 다시 뽑힙니다.',
-    dailyOn: '{buff} · 사용',
     on: '켬',
     off: '끔',
     detailUnlock: '{kind}의 등장 시각입니다. 판 시간이 이만큼 지나야 스폰 목록에 들어갑니다.',
@@ -491,7 +466,6 @@ export const ko: Strings = {
       '스킬 아이콘에 마우스를 올리면 그 스킬의 DPS 계산이 나옵니다.',
       '일시정지에서 저장하고 나가면, 다음에 게임 시작을 눌러 그 판을 이어서 할 수 있습니다.',
       '전술 교본을 켜 두면 스킬 · 강화 · 재능의 파편을 정해 둔 순서대로 대신 고릅니다. 목록마다 따로 켤 수 있고, 전투 중 일시정지에서도 바꿀 수 있습니다.',
-      '오늘의 예언은 매일 오전 {rankResetHour}시에 바뀝니다. 금지된 스킬은 그날 시작한 판에서 나오지 않습니다.',
       '고대병기의 붉은 조준선이 보이면 선 밖으로 비켜서세요. 레이저는 화면 끝까지 닿습니다.',
       '고대병기 가까이에서 발밑에 붉은 표시가 생기면, 곧 그 자리로 뛰어내립니다.',
       '드물게 떨어지는 검: 고대병기의 {swordBoss}({swordBossChance}), 키메라의 {swordChimera}({swordChimeraChance}), 도망자의 {swordFugitive}({swordFugitiveChance}).',
@@ -803,7 +777,6 @@ export const ko: Strings = {
     inventory: '인벤토리',
     ranking: '랭킹',
     autoPick: '전술 교본',
-    prophecy: '예언',
   },
 
   guide: {
@@ -833,7 +806,7 @@ export const ko: Strings = {
           lines: [
             'WASD 또는 방향키로 이동합니다.',
             'Esc 또는 왼쪽 위 버튼으로 일시정지합니다.',
-            '왼쪽 위 스킬 아이콘에 마우스를 올리면 그 스킬의 DPS 계산식이, 그 옆 효과 아이콘(장비 · 뼈다귀 · 재능의 파편 · 예언 등)에 올리면 효과가, 희귀 적에 올리면 속성이 나옵니다. 읽는 동안 전투가 멈춥니다.',
+            '왼쪽 위 스킬 아이콘에 마우스를 올리면 그 스킬의 DPS 계산식이, 그 옆 효과 아이콘(장비 · 뼈다귀 · 재능의 파편 등)에 올리면 효과가, 희귀 적에 올리면 속성이 나옵니다. 읽는 동안 전투가 멈춥니다.',
           ],
         },
         {
@@ -932,7 +905,7 @@ export const ko: Strings = {
         {
           title: '첫 스킬',
           lines: [
-            '판을 시작하면 모든 스킬 중 하나를 고릅니다. 기본 공격은 따로 없고, 이 스킬이 그 판의 메인 스킬이 됩니다. 오늘의 예언으로 금지된 스킬은 회색 카드로 나와 고를 수 없습니다.',
+            '판을 시작하면 모든 스킬 중 하나를 고릅니다. 기본 공격은 따로 없고, 이 스킬이 그 판의 메인 스킬이 됩니다.',
           ],
         },
         {
@@ -1241,17 +1214,6 @@ export const ko: Strings = {
           lines: [
             '전투 준비 화면에서 세 목록을 한꺼번에 켜거나 끌 수 있습니다.',
             '전투 중에는 일시정지 메뉴의 전술 교본에서 목록마다 켜고 끄거나 순서를 바꿀 수 있고, 바꾼 내용은 곧바로 그 판과 다음 판에 적용됩니다.',
-          ],
-        },
-      ],
-      prophecy: [
-        {
-          title: '오늘의 예언',
-          lines: [
-            '랭킹이 새로 시작할 때마다(매일 오전 {rankResetHour}시, 한국 시간) 그날의 규칙 세 가지가 정해집니다: 금지 스킬 하나, 금지 재능 하나, 강화된 적 하나. 좋은 효과는 없습니다.',
-            '금지 스킬은 어디에서도 나오지 않고, 첫 스킬 화면에서는 회색 카드로 보입니다. 금지 재능은 그 재능의 파편이 떨어지지 않습니다. 강화된 적은 그 종류의 능력치 하나가 오릅니다.',
-            '그날 시작한 모든 판에 적용되고, 판이 다음 날로 넘어가도 시작한 날의 규칙을 따릅니다.',
-            '타이틀 화면의 예언 줄(누르면 전체 내용), 첫 스킬 화면, 전투 중 효과 아이콘에서 확인합니다.',
           ],
         },
       ],
