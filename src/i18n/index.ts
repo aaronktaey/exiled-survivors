@@ -143,7 +143,7 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
           bombEvery: droneBomb.every,
           bombShare: pct(droneBomb.damageShare),
           max: POISON_NOVA.maxStacks,
-          beamPierce: pct(BEAM.pierce.damageShare),
+          beamPierce: pct(BEAM.pierce.awakened.damageShare),
         })
       : '';
   }
@@ -219,6 +219,7 @@ export function skillSummary(id: SkillId): string {
   // 광선's numbers are BEAM's (0.167); the other summaries carry none to fill.
   return fill(t().names?.skillSummaries?.[id] ?? SKILLS[id].summary, {
     beamStep: `${Math.round(BEAM.rampPerStack * 100)}%`,
+    beamShare: `${Math.round(BEAM.pierce.damageShare * 100)}%`,
     beamMax: `+${Math.round(BEAM.rampPerStack * BEAM.maxStacks * 100)}%`,
   });
 }

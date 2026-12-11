@@ -109,7 +109,7 @@ export const SKILLS: Record<SkillId, SkillDefinition> = {
     name: '광선',
     tags: ['주문', '빛', '원거리'],
     upgrades: ['damage', 'attackSpeed', 'range'],
-    summary: '가장 가까운 적 하나에게 광선을 계속 쏩니다. 같은 적을 맞힐 때마다 집속이 쌓여 피해가 {beamStep}씩, 최대 {beamMax}까지 늘어납니다. 그 적이 죽거나 사거리를 벗어나면 다음 적에게 처음부터 다시 쌓습니다.',
+    summary: '가장 가까운 적 하나에게 광선을 계속 쏩니다. 같은 적을 맞힐 때마다 집속이 쌓여 피해가 {beamStep}씩, 최대 {beamMax}까지 늘어납니다. 그 적이 죽거나 사거리를 벗어나면 다음 적에게 처음부터 다시 쌓습니다. 광선은 적을 꿰뚫고 사거리 끝까지 뻗어, 지나간 다른 적에게도 피해의 {beamShare}를 줍니다.',
   },
 };
 

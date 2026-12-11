@@ -1139,7 +1139,7 @@ export const lookAnim = (id: string, kind: 'walk' | 'cast'): string => `look-${i
  * glow, the colour, a white core — `width` wide with no 집속 and
  * `widthFull` at the top, shimmering by `flicker`. `impact` is the flare
  * where it lands, swelling for `tickMs` each time it hurts. Past the enemy
- * (2차 각성) it goes on at `pierceAlpha`.
+ * it goes on at `pierceAlpha` (whole, and wider, at the 2차 각성).
  */
 export const BEAM_FX = {
   color: 0xff5aa8,

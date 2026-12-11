@@ -543,7 +543,8 @@ const beamRules = await run(`
   const out = {};
 
   // The nearest is taken; the first hit is the bare damage, the next one a stack more.
-  const near = put(60), far = put(140);
+  // The beam runs on through it: one behind takes a share, one aside nothing.
+  const near = put(60), far = put(140), off = put(60, 120);
   let hp = near.hp;
   tick();
   out.took = beam.target === near;
@@ -552,7 +553,10 @@ const beamRules = await run(`
   tick();
   out.second = hp - near.hp;
   out.secondWant = Math.round(ctx.damage * (1 + B.rampPerStack));
-  out.farUntouched = far.hp === far.maxHp;
+  out.farTook = far.maxHp - far.hp;
+  out.farWant = Math.round(ctx.damage * B.pierce.damageShare) + Math.round(ctx.damage * (1 + B.rampPerStack) * B.pierce.damageShare);
+  out.offUntouched = off.hp === off.maxHp;
+  off.recycle();
   // Stacks stop at the top.
   for (let i = 0; i < B.maxStacks + 3; i++) tick();
   out.stacks = beam.stacks;
@@ -584,15 +588,20 @@ const beamRules = await run(`
   out.carry = beam.stacks;
   out.carryWant = Math.floor(8 * B.carryShare);
 
-  // 2차 각성: the beam runs on through, and what else stands in it takes a share.
+  // 2차 각성: wider, and the whole hit on what else stands in it.
   s.spawner.clear();
   const front = put(60), behind = put(130), aside = put(60, 120);
+  // Just outside the plain beam, inside the awakened one.
+  const edgeAt = (B.pierce.width + B.pierce.awakened.width) / 4 + front.shownRadius;
+  const edge = put(110, edgeAt);
+  const edgeHp = edge.hp;
   beam.target = undefined; beam.stacks = 0;
   const behindHp = behind.hp, asideHp = aside.hp, frontHp = front.hp;
   tick({ ...ctx, masteredTwice: true });
   out.pierceFront = frontHp - front.hp;
   out.pierceBehind = behindHp - behind.hp;
-  out.pierceWant = Math.round(ctx.damage * B.pierce.damageShare);
+  out.pierceWant = Math.round(ctx.damage * B.pierce.awakened.damageShare);
+  out.pierceEdge = edgeHp - edge.hp;
   out.pierceAside = asideHp - aside.hp;
 
   out.damage = ctx.damage;
@@ -608,8 +617,8 @@ const beamRules = await run(`
   window.__beamRestore = () => { s.weapons.splice(0, s.weapons.length, ...all); s.progression.addXp = addXp; C.PLAYER.critChance = crit; s.spawner.clear(); };
   return out;
 `);
-check('광선: it takes the nearest enemy, hits it alone, and each hit on it is a stack stronger',
-  beamRules.took && beamRules.first === beamRules.damage && beamRules.second === beamRules.secondWant && beamRules.farUntouched,
+check('광선: it takes the nearest enemy, and each hit on it is a stack stronger',
+  beamRules.took && beamRules.first === beamRules.damage && beamRules.second === beamRules.secondWant,
   JSON.stringify(beamRules));
 check('its stacks stop at maxStacks, and a hit at the top is worth all of them',
   beamRules.stacks === beamRules.max && beamRules.top === beamRules.topWant, `${beamRules.stacks} stacks, ${beamRules.top} of ${beamRules.topWant}`);
@@ -618,9 +627,12 @@ check('it stays on its enemy whatever comes nearer, lets go past the leash, and 
 check('its enemy dead, the next starts from nothing — awakened, from carryShare of the stacks',
   beamRules.plainCarry === 0 && beamRules.next && beamRules.carry === beamRules.carryWant && beamRules.carry > 0,
   `plain ${beamRules.plainCarry}, awakened ${beamRules.carry} of ${beamRules.carryWant}`);
-check('awakened twice, the beam runs through: an enemy behind takes a share, one aside nothing',
-  beamRules.pierceFront === beamRules.damage && beamRules.pierceBehind === beamRules.pierceWant && beamRules.pierceAside === 0,
-  `front ${beamRules.pierceFront}, behind ${beamRules.pierceBehind} of ${beamRules.pierceWant}, aside ${beamRules.pierceAside}`);
+check('the beam runs on through its enemy: one behind takes a share of each hit, one aside nothing',
+  Math.abs(beamRules.farTook - beamRules.farWant) <= 1 && beamRules.farTook > 0 && beamRules.offUntouched,
+  `behind ${beamRules.farTook} of ${beamRules.farWant}, aside untouched ${beamRules.offUntouched}`);
+check('awakened twice, the beam is wider and what it runs through takes the whole hit',
+  beamRules.pierceFront === beamRules.damage && beamRules.pierceBehind === beamRules.pierceWant && beamRules.pierceEdge === beamRules.pierceWant && beamRules.pierceAside === 0,
+  `front ${beamRules.pierceFront}, behind ${beamRules.pierceBehind} and edge ${beamRules.pierceEdge} of ${beamRules.pierceWant}, aside ${beamRules.pierceAside}`);
 check('holding it raises what a critical hit is worth',
   beamRules.crit === beamRules.critWant && beamRules.crit > 0, `+${beamRules.crit}`);
 await cdp.until(`window.__beam.target === window.__beamMark && window.__beam.stacks >= 3`, 5000, 20);

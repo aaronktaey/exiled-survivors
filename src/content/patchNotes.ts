@@ -15,6 +15,32 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.170',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '광선: 처음부터 적을 꿰뚫습니다. 광선이 사거리 끝까지 뻗어, 지나간 다른 적에게도 피해의 50%를 줍니다(이전에는 2차 각성 효과). 집속은 여전히 잡고 있는 적 하나에만 쌓입니다.',
+        '광선 2차 각성: 광선이 넓어지고, 꿰뚫린 다른 적도 피해를 100% 받습니다.',
+        '광선 하향: 피해 40 → 32, 집속 1중첩당 피해 +10% → +8% (최대 +100% → +80%). 단단한 적 하나를 너무 빨리 녹였습니다.',
+      ],
+      en: [
+        'Beam: it runs through enemies from the start. The beam reaches to the end of its range, and every other enemy in it takes 50% of the damage (the second awakening’s effect until now). Focus still builds only on the one enemy it holds.',
+        'Beam’s second awakening: the beam widens, and every other enemy in it takes 100% of the damage.',
+        'Beam toned down: damage 40 → 32, and each stack of Focus +10% → +8% damage (up to +100% → +80%). It melted a single tough enemy too fast.',
+      ],
+      ja: [
+        '光線：最初から敵を貫きます。光線が射程の端まで伸び、その中にいるほかの敵にもダメージの 50% を与えます（これまでは2次覚醒の効果）。集束はこれまでどおり、捉えている敵一体にだけ重なります。',
+        '光線の2次覚醒：光線が太くなり、貫かれたほかの敵もダメージを 100% 受けます。',
+        '光線の下方修正：ダメージ 40 → 32、集束 1 重あたりのダメージ +10% → +8%（最大 +100% → +80%）。硬い敵一体を倒すのが速すぎました。',
+      ],
+      zh: [
+        '光束：从一开始就能穿透敌人。光束一直延伸到射程尽头，其中的其他敌人也会受到 50% 的伤害（之前为二次觉醒效果）。聚焦仍然只叠加在锁定的那一个敌人身上。',
+        '光束的二次觉醒：光束变宽，被穿透的其他敌人也会受到 100% 的伤害。',
+        '光束削弱：伤害 40 → 32，每层聚焦的伤害 +10% → +8%（最多 +100% → +80%）。击败单个强敌的速度过快。',
+      ],
+    },
+  },
+  {
     version: '0.169',
     date: '2026-12-11',
     changes: {

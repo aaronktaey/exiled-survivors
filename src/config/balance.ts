@@ -1498,17 +1498,22 @@ export const POISON_NOVA = {
  * that one until it dies or gets past `leash` × the skill's range. It hurts
  * once a cooldown, and every hit on the same enemy leaves a stack of 집속:
  * each stack `rampPerStack` more damage, at most `maxStacks`. A new enemy
- * starts from none. 각성: when the one it is on dies, `carryShare` of the
- * stacks go on to the next. 2차 각성: the beam runs on through to the
- * skill's range, `pierce.width` wide, and everything else in it takes
- * `pierce.damageShare` of each hit (weapons/Beam.ts).
+ * starts from none. The beam runs on through its enemy to the skill's range,
+ * `pierce.width` wide, and everything else in it takes `pierce.damageShare`
+ * of each hit (0.170 — the 2차 각성's until then: holding one enemy only, a
+ * run on it could not keep a crowd down). 각성: when the one it is on dies,
+ * `carryShare` of the stacks go on to the next. 2차 각성: `pierce.awakened`
+ * — wider, and the whole hit (weapons/Beam.ts).
+ *
+ * 0.170 also took the top down (the user: a 고대병기 just melted late on):
+ * +8% a stack for +80%, +10% for +100% before, and 32 a hit for 40.
  */
 export const BEAM = {
-  rampPerStack: 0.1,
+  rampPerStack: 0.08,
   maxStacks: 10,
   leash: 1.15,
   carryShare: 0.5,
-  pierce: { width: 18, damageShare: 0.5 },
+  pierce: { width: 18, damageShare: 0.5, awakened: { width: 30, damageShare: 1 } },
 } as const;
 
 /** The instant arc 연쇄번개 draws as it walks through a crowd. */
@@ -1980,12 +1985,12 @@ export const SKILL_BASE: Record<SkillId, SkillBaseStats> = {
     droneCount: 0,
   },
   // 광선 (0.167): attackSpeed is how often the beam hurts what it is on,
-  // `range` how far it takes an enemy. 100 a second on a new enemy, twice
-  // that once BEAM's stacks are full — the most of any skill on one enemy
-  // (독성폭발 at ten stacks ~143, a lone enemy's 드론 125), and nothing else
-  // touched until the 2차 각성.
+  // `range` how far it takes an enemy. 80 a second on a new enemy and 144
+  // once BEAM's stacks are full (0.170; 100 and 200 before) — about what
+  // 독성폭발 does at ten stacks (~143), over a lone enemy's 드론 (125) and
+  // 타격 (110), with half of it on whatever else the beam passes through.
   beam: {
-    damage: 40,
+    damage: 32,
     attackSpeed: 2.5,
     range: 200,
     projectileSpeed: 0,

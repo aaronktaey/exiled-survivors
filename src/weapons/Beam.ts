@@ -14,10 +14,13 @@ import { CastRepeat, findNearest, type Weapon, type WeaponContext } from '@/weap
  * `maxStacks` at most), so the longer it stays on one enemy the harder it
  * hits: weak across a crowd, the strongest there is on one big enemy.
  *
+ * The beam runs on through its enemy to the skill's range, and everything
+ * else in it takes `pierce.damageShare` of each hit (0.170; the 2차 각성's
+ * before) — the stacks are only ever on the one it holds.
+ *
  * 각성: when the enemy it is on dies, `carryShare` of the stacks go on to
  * the next one (one that only got away takes them all with it). 2차 각성:
- * the beam runs on through its enemy to the skill's range, and everything
- * else in it takes `pierce.damageShare` of each hit.
+ * the beam is `pierce.awakened` — wider, and the whole hit on all in it.
  *
  * 반복 hurts once more shortly after, as a cast would; 가시 at once.
  *
@@ -100,12 +103,13 @@ export class Beam implements Weapon {
   private strike(target: Enemy, context: WeaponContext): void {
     const amount = context.damage * (1 + BEAM.rampPerStack * this.stacks);
     context.onCast?.(target.x);
-    // 2차 각성: what else stands in the beam, read before the hit moves anything.
-    const others = context.masteredTwice ? this.inBeam(target, context) : [];
+    // What else stands in the beam, read before the hit moves anything.
+    const pierce = Beam.pierceOf(context);
+    const others = this.inBeam(target, context, pierce.width);
     context.hit(target, amount);
     for (const other of others) {
       if (other.active) {
-        context.hit(other, amount * BEAM.pierce.damageShare);
+        context.hit(other, amount * pierce.damageShare);
       }
     }
     this.stacks = Math.min(BEAM.maxStacks, this.stacks + 1);
@@ -113,19 +117,21 @@ export class Beam implements Weapon {
     sfx.playSkill(this.scene, this.definition.id);
   }
 
-  /** Where the beam ends: on its enemy, or — 2차 각성 — at the skill's range the same way. */
+  /** How wide the beam is and what it does to the others in it: BEAM.pierce, or its 2차 각성. */
+  private static pierceOf(context: WeaponContext): { readonly width: number; readonly damageShare: number } {
+    return context.masteredTwice ? BEAM.pierce.awakened : BEAM.pierce;
+  }
+
+  /** Where the beam ends: at the skill's range, through its enemy (further if the leash has let it stray). */
   private endOf(target: Enemy, context: WeaponContext): { x: number; y: number } {
     const { origin } = context;
-    if (!context.masteredTwice) {
-      return { x: target.x, y: target.y };
-    }
     const angle = Phaser.Math.Angle.Between(origin.x, origin.y, target.x, target.y);
     const length = Math.max(context.range, Phaser.Math.Distance.Between(origin.x, origin.y, target.x, target.y));
     return { x: origin.x + Math.cos(angle) * length, y: origin.y + Math.sin(angle) * length };
   }
 
   /** Every other enemy the beam passes through on its way to its end. */
-  private inBeam(target: Enemy, context: WeaponContext): Enemy[] {
+  private inBeam(target: Enemy, context: WeaponContext, beamWidth: number): Enemy[] {
     const { origin } = context;
     const end = this.endOf(target, context);
     const dx = end.x - origin.x;
@@ -143,7 +149,7 @@ export class Beam implements Weapon {
       // The nearest point of the beam to it.
       const along = Phaser.Math.Clamp(((enemy.x - origin.x) * dx + (enemy.y - origin.y) * dy) / lengthSq, 0, 1);
       const away = Phaser.Math.Distance.Between(enemy.x, enemy.y, origin.x + dx * along, origin.y + dy * along);
-      if (away <= BEAM.pierce.width / 2 + enemy.shownRadius) {
+      if (away <= beamWidth / 2 + enemy.shownRadius) {
         caught.push(enemy);
       }
     }
@@ -161,7 +167,9 @@ export class Beam implements Weapon {
     const { origin } = context;
     const full = this.stacks / BEAM.maxStacks;
     const shimmer = 1 + Math.sin((this.clockMs / fx.flickerMs) * Math.PI * 2) * fx.flicker;
-    const width = Phaser.Math.Linear(fx.width, fx.widthFull, full) * shimmer;
+    // 2차 각성: as much wider as what it catches is.
+    const wide = Beam.pierceOf(context).width / BEAM.pierce.width;
+    const width = Phaser.Math.Linear(fx.width, fx.widthFull, full) * shimmer * wide;
 
     const ray = (toX: number, toY: number, fromX: number, fromY: number, alpha: number): void => {
       this.fx.lineStyle(width * fx.glowScale, fx.glow, fx.glowAlpha * alpha).lineBetween(fromX, fromY, toX, toY);
@@ -169,10 +177,8 @@ export class Beam implements Weapon {
       this.fx.lineStyle(Math.max(1, width * 0.4), fx.core, 0.95 * alpha).lineBetween(fromX, fromY, toX, toY);
     };
     ray(target.x, target.y, origin.x, origin.y, 1);
-    if (context.masteredTwice) {
-      const end = this.endOf(target, context);
-      ray(end.x, end.y, target.x, target.y, fx.pierceAlpha);
-    }
+    const end = this.endOf(target, context);
+    ray(end.x, end.y, target.x, target.y, context.masteredTwice ? 1 : fx.pierceAlpha);
 
     // Where it lands: a flare that swells each time it hurts.
     const pulse = Math.max(0, 1 - this.sinceFlareMs / fx.tickMs);

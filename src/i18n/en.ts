@@ -149,7 +149,7 @@ export const en: Strings = {
       thunderStrike: 'Enemies around the strike take {splashShare} of its damage too',
       drone: 'Every {bombEvery}th shot of a drone drops a bomb on a small area for {bombShare} damage',
       poisonNova: 'At {max} stacks the poison bursts and its stacks are gone: the whole {max}-stack poison’s damage at once on every enemy in range of it',
-      beam: 'The beam runs on through its enemy to the end of its range, and every other enemy in it takes {beamPierce} of the damage',
+      beam: 'The beam widens, and every other enemy in it takes {beamPierce} of the damage',
     },
   },
   tuning: {
@@ -762,7 +762,7 @@ export const en: Strings = {
       thunderStrike: 'Calls a bolt out of the sky onto one enemy near you. If it dies, there is an even chance another bolt falls at once.',
       drone: 'Little remote robots fly up close to the enemies that come within range and shoot them with little guns. When one dies or strays out of range, a drone moves on to the next.',
       poisonNova: 'Poison bursts out from you in a ring, hurting every enemy it reaches and stacking poison on it. Each stack deals damage every second, and every new hit starts the whole poison over, so an enemy that stays close fills up with it.',
-      beam: 'A beam held on the nearest enemy. Every hit on the same enemy builds Focus: {beamStep} more damage a stack, up to {beamMax}. When that enemy dies or gets out of range, it starts over on the next.',
+      beam: 'A beam held on the nearest enemy. Every hit on the same enemy builds Focus: {beamStep} more damage a stack, up to {beamMax}. When that enemy dies or gets out of range, it starts over on the next. The beam runs on through to the end of its range, and every other enemy in it takes {beamShare} of the damage.',
     },
     tags: {
       물리: 'physical',

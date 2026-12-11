@@ -811,28 +811,33 @@ Read `git log` for what changed and when. What is not in the log:
   was tried on the dev server behind `SKILL_DEV_ONLY` (balance.ts, empty
   now): `skillOffered` refuses a listed skill on the deployed game and the
   harness — the way to try the next new skill first.
-- **광선 (0.167; the user picked it off a list of five and left the numbers
-  to Claude: "적당히 밸런스 조절해서, 니가 알아서").** id `beam`,
-  `weapons/Beam.ts`, `BEAM` (balance.ts), `BEAM_FX`. The beam takes the
-  nearest enemy within the skill's range and stays on it, whatever comes
+- **광선 (0.167, retuned 0.170; the user picked it off a list of five and
+  left the numbers to Claude: "적당히 밸런스 조절해서, 니가 알아서").** id
+  `beam`, `weapons/Beam.ts`, `BEAM` (balance.ts), `BEAM_FX`. The beam takes
+  the nearest enemy within the skill's range and stays on it, whatever comes
   nearer, until it dies or gets past `BEAM.leash` × the range. attackSpeed
   is how often it hurts that enemy; each hit leaves a stack of 집속
-  (`rampPerStack` 10% a stack, `maxStacks` 10), and a new enemy starts from
-  none. Meant as the one single-target skill: 40 · 2.5 is 100 a second on a
-  new enemy and 200 at the top (독성폭발 at ten stacks ~143, a lone enemy's
-  드론 125), nothing else touched. `BALANCE.attackCoeff.beam` is 0.4 — at
-  2.5 hits a second that is a weapon's attack once a second, as for the
-  rest; at 1 a sword was worth 2.5× to it. 각성: its enemy dead (not one
-  that got away), `carryShare` of the stacks go to the next. 2차: it runs on
-  through to the skill's range, `pierce.damageShare` of each hit on what
-  else is in it (`pierce.width`). 보유 효과: `critMultiplier` (+0.25 on what
-  a crit is worth, a new `HeldSkillBonus` key, added in GameScene's
-  `critMultiplier` hook). Picks 피해 · 공격속도 · 범위 (its range, not an
-  area: `areaScale` does not widen it). Its summary carries `{beamStep}`
-  `{beamMax}`, filled by `skillSummary`. Sound borrows 공허구체's. None of
-  the numbers were the user's — theirs to retune. The four the user
-  did not pick, if asked for: 지뢰 (laid as the survivor walks), 회전 칼날
-  (out and back), 방벽 (a shield that bursts), 산탄 (a cone).
+  (`rampPerStack` a stack, `maxStacks` 10), and a new enemy starts from
+  none. It runs on through its enemy to the skill's range: what else is in
+  it (`pierce.width`) takes `pierce.damageShare` of each hit, stacks and
+  all. 각성: its enemy dead (not one that got away), `carryShare` of the
+  stacks go to the next. 2차: `pierce.awakened` — wider, the whole hit.
+  0.167 shipped it single-target only (the pierce was the 2차 각성) at
+  40 · 2.5 with +10% a stack — 100 a second rising to 200. The user said
+  both things within the hour: as a main skill it could not hold a crowd,
+  and late on a 고대병기 "just melted". 0.170: the pierce from the start,
+  32 a hit and +8% a stack — 80 rising to 144, about 독성폭발's ten stacks
+  (~143), over a lone enemy's 드론 (125) and 타격 (110). It should stay the
+  best on one enemy, by a little, not by twice.
+  `BALANCE.attackCoeff.beam` is 0.4 — at 2.5 hits a second that is a
+  weapon's attack once a second, as for the rest. 보유 효과:
+  `critMultiplier` (+0.25 on what a crit is worth, a `HeldSkillBonus` key,
+  added in GameScene's `critMultiplier` hook). Picks 피해 · 공격속도 · 범위
+  (its range, not an area: `areaScale` does not widen it). Its summary
+  carries `{beamStep}` `{beamMax}` `{beamShare}`, filled by `skillSummary`.
+  Sound borrows 공허구체's. The four the user did not pick, if asked for:
+  지뢰 (laid as the survivor walks), 회전 칼날 (out and back), 방벽 (a shield
+  that bursts), 산탄 (a cone).
 - **Trial skills (0.96).** `SKILL_TRIAL` (balance.ts) names skills offered
   only to listed account ids — the 드론, to the user's own (Taeyeon Kim,
   `mli6lWxFN7F41CC6`), while it was tried — empty since 0.97. `systems/SkillGate.skillOffered`

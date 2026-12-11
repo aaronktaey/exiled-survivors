@@ -153,7 +153,7 @@ export const ko: Strings = {
       thunderStrike: '떨어진 자리 주변의 적에게도 피해의 {splashShare}를 줍니다',
       drone: '드론이 {bombEvery}번 쏠 때마다 작은 범위에 피해 {bombShare}의 폭탄을 떨어뜨립니다',
       poisonNova: '{max}중첩에 도달하면 중첩이 사라지며 터집니다: {max}중첩 전체 피해가 주변 범위 안의 적에게 한 번에 들어갑니다',
-      beam: '광선이 적을 꿰뚫고 사거리 끝까지 뻗어, 그 안의 다른 적에게도 피해의 {beamPierce}를 줍니다',
+      beam: '광선이 넓어지고, 꿰뚫린 다른 적도 피해를 {beamPierce} 받습니다',
     },
   },
   tuning: {
