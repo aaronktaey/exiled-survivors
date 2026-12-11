@@ -833,8 +833,18 @@ Read `git log` for what changed and when. What is not in the log:
   paper. The lesson: a beam lands every hit and never waits on a target,
   a flight or an overkill, so paper parity with the other skills is well
   over them in play; tune it by how fast a 고대병기 falls, not by the table.
-  `BALANCE.attackCoeff.beam` is 0.4 — at 2.5 hits a second that is a
-  weapon's attack once a second, as for the rest. 보유 효과:
+  Still too strong, the user said later that day. 0.173: 19 a hit, range
+  170 (200), `BALANCE.attackCoeff.beam` 0.15 (0.4). That cut came off a
+  measurement, not the table: every skill against a 고대병기 that stands
+  still, the game stepped 25 seconds by `game.step` in a headless Chrome.
+  0.171's 광선 was 65% of 타격 there with the first sword and 87% with the
+  best (attack 40) — 0.4 at 2.5 hits was 1.6× what 타격 takes of a sword in
+  a second, and the stacks multiply it. After: 54% and 57%, and against a
+  ring of twelve it is the lowest of all with 얼음창. So on a still target
+  it is no longer strong at all; what the user feels is that it holds its
+  number in play — 200 of reach, no aiming, no flight — where the others
+  lose much of theirs. If it is cut again, cut reach or the stacks, and
+  measure first. 보유 효과:
   `critMultiplier` (+0.25 on what a crit is worth, a `HeldSkillBonus` key,
   added in GameScene's `critMultiplier` hook). Picks 피해 · 공격속도 · 범위
   (its range, not an area: `areaScale` does not widen it). Its summary

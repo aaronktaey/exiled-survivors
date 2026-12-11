@@ -47,9 +47,11 @@ export const BALANCE = {
     thunderStrike: 1,
     drone: 1,
     poisonNova: 1,
-    // 광선 ticks 2.5 times a second: 0.4 of the attack a tick is what a
-    // once-a-second skill takes of it in the same second (0.167).
-    beam: 0.4,
+    // 광선: 0.15 since 0.173 (0.4 before — "a weapon's attack once a second
+    // at 2.5 hits", which was 1.6 times what 타격 takes of it in a second,
+    // and the stacks multiply it: a top sword raised 광선 by 58% and 타격 by
+    // 19%, measured on a 고대병기).
+    beam: 0.15,
     // 0.172: what 타격 takes of a weapon's attack in a second (its 0.61
     // swings) — 내려찍기 lands 0.4 times a second.
     groundSlam: 1.5,
@@ -1520,6 +1522,13 @@ export const POISON_NOVA = {
  * 22 a hit, and what the beam runs through takes 40% (75% at the 2차 각성;
  * 50% and 100% before). On paper it had only matched the other skills —
  * but a beam never misses and never waits, so it has to sit under them there.
+ *
+ * 0.173 (the user: still too strong): 19 a hit, range 170 for 200, and the
+ * weapon's attack at 0.15 for 0.4 (BALANCE.attackCoeff). Measured that day
+ * with every skill on a 고대병기 that stands still, 0.171's 광선 was 65% of
+ * 타격 with the first sword and 87% with the best — the sword was where it
+ * ran ahead, and its reach is why it holds that number in play when the
+ * skills that must close in or aim do not.
  */
 export const BEAM = {
   rampPerStack: 0.05,
@@ -2022,14 +2031,15 @@ export const SKILL_BASE: Record<SkillId, SkillBaseStats> = {
     droneCount: 0,
   },
   // 광선 (0.167): attackSpeed is how often the beam hurts what it is on,
-  // `range` how far it takes an enemy. 55 a second on a new enemy and 82
-  // once BEAM's stacks are full (0.171; 80 and 144 in 0.170, 100 and 200 in
-  // 0.167) — under 타격 (110) and a lone enemy's 드론 (125) on paper, on
+  // `range` how far it takes an enemy. 47 a second on a new enemy and 71
+  // once BEAM's stacks are full (0.173; 55 and 82 in 0.171, 80 and 144 in
+  // 0.170, 100 and 200 in 0.167) — under 타격 (110) and a lone enemy's 드론 (125) on paper, on
   // purpose: it lands every hit, with a share on whatever else it passes through.
   beam: {
-    damage: 22,
+    damage: 19,
     attackSpeed: 2.5,
-    range: 200,
+    // 200 until 0.173: out of a 고대병기's way and still on it.
+    range: 170,
     projectileSpeed: 0,
     chainCount: 0,
     pierceCount: 0,

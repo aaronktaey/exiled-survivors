@@ -15,6 +15,24 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.173',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '광선 하향: 피해 22 → 19, 사거리 200 → 170, 무기 공격력 계수 0.4 → 0.15. 좋은 무기를 들수록 다른 스킬보다 훨씬 크게 강해지던 것을 바로잡았습니다.',
+      ],
+      en: [
+        'Beam toned down: damage 22 → 19, range 200 → 170, weapon attack coefficient 0.4 → 0.15. A good weapon raised it far more than it raised the other skills.',
+      ],
+      ja: [
+        '光線の下方修正：ダメージ 22 → 19、射程 200 → 170、武器攻撃力係数 0.4 → 0.15。良い武器を持つほど、ほかのスキルよりはるかに大きく強くなっていた点を直しました。',
+      ],
+      zh: [
+        '光束削弱：伤害 22 → 19，射程 200 → 170，武器攻击力系数 0.4 → 0.15。修正了武器越好、光束比其他技能强得越多的问题。',
+      ],
+    },
+  },
+  {
     version: '0.172',
     date: '2026-12-11',
     changes: {
