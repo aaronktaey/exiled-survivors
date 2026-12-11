@@ -126,6 +126,7 @@ export const ko: Strings = {
     maxHpScale: '최대 체력 +{n}%',
     contactDamageScale: '받는 접촉 피해 {n}% 감폭',
     potionChanceScale: '포션 드랍률 {n}% 증폭',
+    critMultiplier: '치명타 피해 +{n}%p',
   },
   daily: {
     title: '예언 · {date}',
@@ -161,6 +162,7 @@ export const ko: Strings = {
       thunderStrike: '맞은 적이 {shockSecs}초 동안 감전되어 받는 피해가 {shockAmp} 늘어납니다',
       drone: '드론 수가 {droneTimes}배가 됩니다',
       poisonNova: '중독이 {stacks}중첩씩 쌓입니다',
+      beam: '광선이 비추던 적이 죽으면 집속의 {beamCarry}가 다음 적에게 이어집니다',
     },
     title2: '{skill} 2차 각성!',
     card2: '2차 각성 — {effect}',
@@ -173,6 +175,7 @@ export const ko: Strings = {
       thunderStrike: '떨어진 자리 주변의 적에게도 피해의 {splashShare}를 줍니다',
       drone: '드론이 {bombEvery}번 쏠 때마다 작은 범위에 피해 {bombShare}의 폭탄을 떨어뜨립니다',
       poisonNova: '{max}중첩에 도달하면 중첩이 사라지며 터집니다: {max}중첩 전체 피해가 주변 범위 안의 적에게 한 번에 들어갑니다',
+      beam: '광선이 적을 꿰뚫고 사거리 끝까지 뻗어, 그 안의 다른 적에게도 피해의 {beamPierce}를 줍니다',
     },
   },
   tuning: {
@@ -474,6 +477,7 @@ export const ko: Strings = {
       '메인 스킬은 Lv {masteryLevel}에 1차 각성, Lv {masteryLevel2}에 2차 각성합니다. 레벨 업은 모두 메인 스킬 강화로 갑니다.',
       '무작위 스킬에서 이미 가진 스킬을 고르면 그 스킬이 강화됩니다. 보조 스킬은 {subSkillsMax}개까지 들 수 있습니다.',
       '스킬은 들고만 있어도 보유 효과가 붙습니다. 예를 들어 화염구를 들면 모든 스킬의 효과 범위가 넓어집니다.',
+      '{beam}{이가} 잡은 적은 죽거나 사거리를 벗어날 때까지 바뀌지 않습니다. 다른 적으로 돌리려면 사거리 밖으로 벗어났다가 다시 다가가세요.',
       '시작 화면의 재능에서 포인트 {passivePoints}점을 나누면, 원하는 능력치의 재능의 파편이 더 자주 나옵니다.',
       '메인 스킬이 최고 레벨이 되면 레벨 업마다 재능의 파편을 골라 계속 강해질 수 있습니다.',
       '제단에 다가가면 적 무리가 나타납니다. 키메라 제단의 키메라는 점수가 ×{scoreChimera}입니다.',

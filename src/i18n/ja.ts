@@ -122,6 +122,7 @@ export const ja: Strings = {
     maxHpScale: '最大体力 +{n}%',
     contactDamageScale: '受ける接触ダメージ {n}% 減少',
     potionChanceScale: 'ポーションのドロップ率 {n}% 増幅',
+    critMultiplier: 'クリティカルダメージ +{n}%p',
   },
   daily: {
     title: '予言 · {date}',
@@ -157,6 +158,7 @@ export const ja: Strings = {
       thunderStrike: '当たった敵が {shockSecs} 秒間感電し、受けるダメージが {shockAmp} 増えます',
       drone: 'ドローンの数が {droneTimes} 倍になります',
       poisonNova: '毒が {stacks} 重ずつ重なります',
+      beam: '光線を当てていた敵が倒れると、集束の {beamCarry} が次の敵に引き継がれます',
     },
     title2: '{skill} 第二覚醒!',
     card2: '第二覚醒 — {effect}',
@@ -169,6 +171,7 @@ export const ja: Strings = {
       thunderStrike: '落ちた場所の周りの敵にもダメージの {splashShare} を与えます',
       drone: 'ドローンが {bombEvery} 回撃つたびに、小さな範囲に {bombShare} のダメージの爆弾を落とします',
       poisonNova: '{max} 重に達すると重ねた数が消えて弾けます：{max} 重すべてのダメージが周囲の範囲内の敵に一度に入ります',
+      beam: '光線が敵を貫いて射程の端まで伸び、その中にいるほかの敵にもダメージの {beamPierce} を与えます',
     },
   },
   tuning: {
@@ -470,6 +473,7 @@ export const ja: Strings = {
       'メインスキルは Lv {masteryLevel} で1次覚醒、Lv {masteryLevel2} で2次覚醒します。レベルアップはすべてメインスキルの強化になります。',
       'ランダムスキルで持っているスキルを選ぶとそのスキルが強化されます。サブスキルは {subSkillsMax} 個まで持てます。',
       'スキルは持っているだけで保有効果が付きます。例えばファイアボールを持つと全スキルの効果範囲が広がります。',
+      '{beam}は一度捉えた敵を離しません。ほかの敵に向けたいときは、射程の外に出てからもう一度近づきましょう。',
       'タイトル画面の才能でポイント {passivePoints} 点を振ると、欲しい能力値の才能の欠片が出やすくなります。',
       'メインスキルが最大レベルになると、レベルアップのたびに才能の欠片を選んで強くなり続けられます。',
       '祭壇に近づくと敵の群れが現れます。キメラの祭壇のキメラはスコア ×{scoreChimera} です。',
@@ -773,6 +777,7 @@ export const ja: Strings = {
       thunderStrike: '落雷',
       drone: 'ドローン',
       poisonNova: '毒性爆発',
+      beam: '光線',
     },
     skillSummaries: {
       meleeStrike: '最も近い敵へ短く振り抜き、範囲内の敵をまとめて叩きます。',
@@ -783,6 +788,7 @@ export const ja: Strings = {
       thunderStrike: '周囲の敵ひとりに空から雷を落とします。その敵が倒れると、半分の確率ですぐにもう一度落ちます。',
       drone: '小さな遠隔ロボットが範囲内に入った敵に近づき、小さな銃で撃ちます。敵が倒れるか範囲外に出ると、次の敵へ移ります。',
       poisonNova: '生存者を中心に毒が輪となって弾け広がり、触れたすべての敵にダメージを与えて毒を重ねます。毒は重ねるごとに毎秒ダメージを与え、再び当たると毒全体の時間が最初から流れ直します。そばに長くいる敵ほど毒が溜まります。',
+      beam: '最も近い敵一体に光線を当て続けます。同じ敵に当てるたびに集束が重なり、ダメージが {beamStep} ずつ、最大 {beamMax} まで増えます。その敵が倒れるか射程の外に出ると、次の敵に最初から重ね直します。',
     },
     tags: {
       물리: '物理',
@@ -800,6 +806,7 @@ export const ja: Strings = {
       오라: 'オーラ',
       독: '毒',
       범위: '範囲',
+      빛: '光',
     },
     enemies: { boss: '古代兵器', fugitive: '逃亡者', grunt: '雑兵', brute: '巨漢', runner: '俊足', shooter: '射手', erratic: '奇行種', chimera: 'キメラ' },
     gear: {

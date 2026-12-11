@@ -278,7 +278,7 @@ try {
   // same way. Every skill at level 1 (nothing out of reach) on the first day
   // the rules ran — one of them is that day's banned one. (DAILY_DAY:0 keeps
   // every other run here free of rules, whatever the calendar says.)
-  const everySkill = ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova']
+  const everySkill = ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova', 'beam']
     .map((id) => ({ id, level: 1 }));
   const banned = await read(await alice.send('/api/ranking', 'POST', run({
     detail: { ...honest, skills: everySkill, rules: Date.UTC(2026, 9, 25, 20) },

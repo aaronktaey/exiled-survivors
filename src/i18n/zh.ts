@@ -122,6 +122,7 @@ export const zh: Strings = {
     maxHpScale: '最大生命 +{n}%',
     contactDamageScale: '受到的接触伤害减少 {n}%',
     potionChanceScale: '药水掉落率增幅 {n}%',
+    critMultiplier: '暴击伤害 +{n}%',
   },
   daily: {
     title: '预言 · {date}',
@@ -157,6 +158,7 @@ export const zh: Strings = {
       thunderStrike: '被击中的敌人感电 {shockSecs} 秒，受到的伤害提高 {shockAmp}',
       drone: '无人机数量变为 {droneTimes} 倍',
       poisonNova: '中毒每次叠加 {stacks} 层',
+      beam: '光束照射的敌人死亡时，聚焦的 {beamCarry} 会转到下一个敌人身上',
     },
     title2: '{skill} 二次觉醒！',
     card2: '二次觉醒 — {effect}',
@@ -169,6 +171,7 @@ export const zh: Strings = {
       thunderStrike: '落点周围的敌人也受到 {splashShare} 的伤害',
       drone: '无人机每射击 {bombEvery} 次，就会在小范围内投下造成 {bombShare} 伤害的炸弹',
       poisonNova: '达到 {max} 层时层数清空并爆开：{max} 层的全部伤害一次性作用于周围范围内的敌人',
+      beam: '光束穿透敌人一直延伸到射程尽头，其中的其他敌人也会受到 {beamPierce} 的伤害',
     },
   },
   tuning: {
@@ -470,6 +473,7 @@ export const zh: Strings = {
       '主技能在 Lv {masteryLevel} 一次觉醒，Lv {masteryLevel2} 二次觉醒。每次升级都会强化主技能。',
       '在随机技能中选择已持有的技能会强化它。副技能最多可持有 {subSkillsMax} 个。',
       '技能只要持有就有持有效果。例如持有火球，所有技能的效果范围都会变大。',
+      '{beam}不会放开已经锁定的敌人。想换一个目标时，先走出射程再靠近。',
       '在标题画面的天赋中分配 {passivePoints} 点，想要的属性的天赋碎片会更常出现。',
       '主技能满级后，每次升级都可以选择天赋碎片，继续变强。',
       '靠近祭坛会召唤敌群。奇美拉祭坛的奇美拉分数为 ×{scoreChimera}。',
@@ -773,6 +777,7 @@ export const zh: Strings = {
       thunderStrike: '落雷',
       drone: '无人机',
       poisonNova: '毒性爆发',
+      beam: '光束',
     },
     skillSummaries: {
       meleeStrike: '朝最近的敌人短促挥击，范围内的敌人一并命中。',
@@ -783,6 +788,7 @@ export const zh: Strings = {
       thunderStrike: '从天上降下一道雷劈向你周围的一名敌人。若其死亡，有一半概率立刻再落一道。',
       drone: '小型遥控机器人会贴近进入范围的敌人，用小枪射击。敌人死亡或离开范围后，无人机会转向下一个敌人。',
       poisonNova: '以生存者为中心爆发出环状毒圈，对触及的所有敌人造成伤害并叠加中毒。每层中毒每秒造成伤害，再次命中时整个中毒时间会重新计算。越是久留身边的敌人，毒积得越多。',
+      beam: '对最近的一个敌人持续照射光束。每次命中同一个敌人都会叠加聚焦，伤害每层增加 {beamStep}，最多 {beamMax}。该敌人死亡或离开射程后，会在下一个敌人身上重新叠加。',
     },
     tags: {
       물리: '物理',
@@ -800,6 +806,7 @@ export const zh: Strings = {
       오라: '光环',
       독: '毒',
       범위: '范围',
+      빛: '光',
     },
     enemies: { boss: '古代兵器', fugitive: '逃亡者', grunt: '杂兵', brute: '巨汉', runner: '疾走者', shooter: '射手', erratic: '奇行种', chimera: '奇美拉' },
     gear: {

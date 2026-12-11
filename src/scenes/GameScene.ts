@@ -147,6 +147,7 @@ import {
   VoidOrb,
   Drone,
   PoisonNova,
+  Beam,
   ThunderStrike,
   UNSPUN_SKILL,
   type SkillDefinition,
@@ -163,6 +164,7 @@ const WEAPONS: Record<SkillId, (scene: Phaser.Scene) => Weapon> = {
   voidOrb: (scene) => new VoidOrb(scene),
   drone: (scene) => new Drone(scene),
   poisonNova: (scene) => new PoisonNova(scene),
+  beam: (scene) => new Beam(scene),
   thunderStrike: (scene) => new ThunderStrike(scene),
 };
 
@@ -424,7 +426,7 @@ export class GameScene extends Phaser.Scene {
           this.mainSkill === 'iceSpear' && this.masteryOf('iceSpear') >= 2
             ? { radius: SKILL_MASTERY.second.iceShatter.radius * this.heldBonus.areaScale }
             : null,
-        critMultiplier: () => critMultiplierFor(this.mods),
+        critMultiplier: () => critMultiplierFor(this.mods) + this.heldBonus.critMultiplier,
         clearOfTerrain: (x, y) => this.terrain?.clear(x, y, DROP_ROOM) ?? [x, y],
       },
     );

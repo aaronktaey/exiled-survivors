@@ -15,6 +15,40 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.167',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '새 스킬 광선: 가장 가까운 적 하나에게 광선을 계속 쏩니다(피해 40, 초당 2.5회, 사거리 200). 같은 적을 맞힐 때마다 집속이 쌓여 피해가 10%씩, 최대 +100%까지 늘어납니다. 한 번 잡은 적은 죽거나 사거리를 벗어날 때까지 놓지 않고, 다음 적에게는 처음부터 다시 쌓습니다. 무리에는 약하고, 고대병기처럼 단단한 적 하나에는 가장 강합니다.',
+        '광선 강화: 피해 · 공격속도 · 공격 범위(사거리). 무기 공격력 계수는 0.4입니다.',
+        '광선 1차 각성: 광선이 비추던 적이 죽으면 집속의 50%가 다음 적에게 이어집니다. 2차 각성: 광선이 적을 꿰뚫고 사거리 끝까지 뻗어, 그 안의 다른 적에게도 피해의 50%를 줍니다.',
+        '광선 보유 효과: 치명타 피해 +25%p (치명타 배율 ×2 → ×2.25).',
+        '예언의 금지 스킬에는 12/12부터 광선이 포함됩니다.',
+      ],
+      en: [
+        'New skill, Beam: a beam held on the nearest enemy (40 damage, 2.5 hits a second, range 200). Every hit on the same enemy builds Focus: 10% more damage a stack, up to +100%. It never lets go of its enemy until that one dies or gets out of range, and starts over on the next. Weak against a crowd, the strongest there is on one tough enemy like an Ancient Weapon.',
+        'Beam upgrades: damage, attack speed and reach (its range). Its weapon attack coefficient is 0.4.',
+        'Beam’s first awakening: when the enemy under the beam dies, 50% of its Focus carries on to the next. Second awakening: the beam runs on through its enemy to the end of its range, and every other enemy in it takes 50% of the damage.',
+        'Beam’s held effect: crit damage +25 points (a critical hit is ×2 → ×2.25).',
+        'The prophecy can ban the Beam from 12/12 on.',
+      ],
+      ja: [
+        '新スキル「光線」：最も近い敵一体に光線を当て続けます（ダメージ 40、毎秒 2.5 回、射程 200）。同じ敵に当てるたびに集束が重なり、ダメージが 10% ずつ、最大 +100% まで増えます。一度捉えた敵は、倒れるか射程の外に出るまで離さず、次の敵には最初から重ね直します。群れには弱く、古代兵器のような硬い敵一体には最も強いスキルです。',
+        '光線の強化：攻撃力・攻撃速度・攻撃範囲（射程）。武器攻撃力係数は 0.4 です。',
+        '光線の1次覚醒：光線を当てていた敵が倒れると、集束の 50% が次の敵に引き継がれます。2次覚醒：光線が敵を貫いて射程の端まで伸び、その中にいるほかの敵にもダメージの 50% を与えます。',
+        '光線の保有効果：クリティカルダメージ +25%p（クリティカル倍率 ×2 → ×2.25）。',
+        '予言の禁止スキルには 12/12 から光線が含まれます。',
+      ],
+      zh: [
+        '新技能“光束”：对最近的一个敌人持续照射光束（伤害 40，每秒 2.5 次，射程 200）。每次命中同一个敌人都会叠加聚焦，伤害每层增加 10%，最多 +100%。锁定的敌人在死亡或离开射程之前不会放开，换到下一个敌人时重新叠加。对付成群的敌人较弱，对付古代兵器这样的单个强敌最强。',
+        '光束的强化：攻击力、攻击速度、攻击范围（射程）。武器攻击力系数为 0.4。',
+        '光束的一次觉醒：光束照射的敌人死亡时，聚焦的 50% 会转到下一个敌人身上。二次觉醒：光束穿透敌人一直延伸到射程尽头，其中的其他敌人也会受到 50% 的伤害。',
+        '光束的持有效果：暴击伤害 +25%（暴击倍率 ×2 → ×2.25）。',
+        '预言的禁用技能从 12/12 起包含光束。',
+      ],
+    },
+  },
+  {
     version: '0.166',
     date: '2026-12-11',
     changes: {

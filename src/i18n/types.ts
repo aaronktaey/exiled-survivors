@@ -212,6 +212,8 @@ export interface Strings {
     readonly contactDamageScale: string;
     /** The 체력 포션's drop chance {n}% amplified (0.122: 독성폭발). */
     readonly potionChanceScale: string;
+    /** What a critical hit is worth, {n} points more (0.167: 광선). */
+    readonly critMultiplier: string;
   };
   /** 오늘의 규칙 (0.126): a ranking day's banned skill, banned 재능 and strengthened enemy. */
   readonly daily: {
@@ -265,6 +267,8 @@ export interface Strings {
       readonly drone: string;
       /** {stacks} */
       readonly poisonNova: string;
+      /** {beamCarry} */
+      readonly beam: string;
     };
     /** 2차 각성 (SKILL_MASTERY.second): its banner, its card line, and one line a skill. */
     readonly title2: string;
@@ -280,6 +284,8 @@ export interface Strings {
       readonly drone: string;
       /** {max} */
       readonly poisonNova: string;
+      /** {beamPierce} */
+      readonly beam: string;
     };
   };
   /** 밸런스: the admin's dial panel. */

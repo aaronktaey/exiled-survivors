@@ -30,6 +30,7 @@ export const BALANCE = {
     thunderStrike: 1,
     drone: 1,
     poisonNova: 1,
+    beam: 1,
   } as Record<SkillId, number>,
   /**
    * 무기 공격력 계수 (0.122, the user's ask): how much of the weapon's attack
@@ -45,6 +46,9 @@ export const BALANCE = {
     thunderStrike: 1,
     drone: 1,
     poisonNova: 1,
+    // 광선 ticks 2.5 times a second: 0.4 of the attack a tick is what a
+    // once-a-second skill takes of it in the same second (0.167).
+    beam: 0.4,
   } as Record<SkillId, number>,
 };
 
@@ -1394,6 +1398,8 @@ export interface HeldSkillBonus {
   readonly contactDamageScale?: number;
   /** The 체력 포션's drop chance, multiplied (0.122: 독성폭발's 포션 드랍률 증폭). */
   readonly potionChanceScale?: number;
+  /** Added to what a critical hit is worth (0.167: 광선's 치명타 피해, 0.25 is ×2 → ×2.25). */
+  readonly critMultiplier?: number;
 }
 
 export const SKILL_HELD_BONUS: Record<SkillId, HeldSkillBonus> = {
@@ -1409,11 +1415,12 @@ export const SKILL_HELD_BONUS: Record<SkillId, HeldSkillBonus> = {
   drone: { moveSpeedScale: 1.15 },
   // ×1.2 until 0.131.
   poisonNova: { potionChanceScale: 1.1 },
+  beam: { critMultiplier: 0.25 },
 };
 
 /** Every 보유 효과 of the skills held, folded: points added, scales multiplied. */
 export function heldBonusFor(skills: Iterable<SkillId>): Required<HeldSkillBonus> {
-  const out = { critChance: 0, areaScale: 1, damageScale: 1, attackSpeedScale: 1, moveSpeedScale: 1, maxHpScale: 1, contactDamageScale: 1, potionChanceScale: 1 };
+  const out = { critChance: 0, areaScale: 1, damageScale: 1, attackSpeedScale: 1, moveSpeedScale: 1, maxHpScale: 1, contactDamageScale: 1, potionChanceScale: 1, critMultiplier: 0 };
   for (const id of skills) {
     const bonus = SKILL_HELD_BONUS[id];
     if (!bonus) {
@@ -1427,6 +1434,7 @@ export function heldBonusFor(skills: Iterable<SkillId>): Required<HeldSkillBonus
     out.maxHpScale *= bonus.maxHpScale ?? 1;
     out.contactDamageScale *= bonus.contactDamageScale ?? 1;
     out.potionChanceScale *= bonus.potionChanceScale ?? 1;
+    out.critMultiplier += bonus.critMultiplier ?? 0;
   }
   return out;
 }
@@ -1483,6 +1491,24 @@ export const POISON_NOVA = {
   tickMs: 500,
   maxStacks: 10,
   stacksPerHitAwakened: 2,
+} as const;
+
+/**
+ * 광선 (0.167): a beam held on one enemy — the nearest when it has none, and
+ * that one until it dies or gets past `leash` × the skill's range. It hurts
+ * once a cooldown, and every hit on the same enemy leaves a stack of 집속:
+ * each stack `rampPerStack` more damage, at most `maxStacks`. A new enemy
+ * starts from none. 각성: when the one it is on dies, `carryShare` of the
+ * stacks go on to the next. 2차 각성: the beam runs on through to the
+ * skill's range, `pierce.width` wide, and everything else in it takes
+ * `pierce.damageShare` of each hit (weapons/Beam.ts).
+ */
+export const BEAM = {
+  rampPerStack: 0.1,
+  maxStacks: 10,
+  leash: 1.15,
+  carryShare: 0.5,
+  pierce: { width: 18, damageShare: 0.5 },
 } as const;
 
 /** The instant arc 연쇄번개 draws as it walks through a crowd. */
@@ -1944,6 +1970,24 @@ export const SKILL_BASE: Record<SkillId, SkillBaseStats> = {
     damage: 109,
     attackSpeed: 0.311,
     range: 100,
+    projectileSpeed: 0,
+    chainCount: 0,
+    pierceCount: 0,
+    orbCount: 0,
+    orbitSpeed: 0,
+    blastRadius: 0,
+    recastChance: 0,
+    droneCount: 0,
+  },
+  // 광선 (0.167): attackSpeed is how often the beam hurts what it is on,
+  // `range` how far it takes an enemy. 100 a second on a new enemy, twice
+  // that once BEAM's stacks are full — the most of any skill on one enemy
+  // (독성폭발 at ten stacks ~143, a lone enemy's 드론 125), and nothing else
+  // touched until the 2차 각성.
+  beam: {
+    damage: 40,
+    attackSpeed: 2.5,
+    range: 200,
     projectileSpeed: 0,
     chainCount: 0,
     pierceCount: 0,

@@ -122,6 +122,7 @@ export const en: Strings = {
     maxHpScale: 'max health +{n}%',
     contactDamageScale: '{n}% less contact damage taken',
     potionChanceScale: '{n}% more potion drops',
+    critMultiplier: 'crit damage +{n} pts',
   },
   daily: {
     title: 'Prophecy · {date}',
@@ -157,6 +158,7 @@ export const en: Strings = {
       thunderStrike: 'What it hits is shocked for {shockSecs}s, taking {shockAmp} more damage',
       drone: '{droneTimes} times as many drones',
       poisonNova: 'Poison stacks {stacks} at a time',
+      beam: 'When the enemy under the beam dies, {beamCarry} of its Focus carries on to the next',
     },
     title2: '{skill} Awakened Again!',
     card2: 'Second awakening — {effect}',
@@ -169,6 +171,7 @@ export const en: Strings = {
       thunderStrike: 'Enemies around the strike take {splashShare} of its damage too',
       drone: 'Every {bombEvery}th shot of a drone drops a bomb on a small area for {bombShare} damage',
       poisonNova: 'At {max} stacks the poison bursts and its stacks are gone: the whole {max}-stack poison’s damage at once on every enemy in range of it',
+      beam: 'The beam runs on through its enemy to the end of its range, and every other enemy in it takes {beamPierce} of the damage',
     },
   },
   tuning: {
@@ -470,6 +473,7 @@ export const en: Strings = {
       'Your main skill awakens at Lv {masteryLevel} and again at Lv {masteryLevel2}. Every level-up goes into it.',
       'Taking a skill you already hold from a Random Skill upgrades it. You can hold {subSkillsMax} skills besides your main one.',
       'Every skill you hold gives a held effect to all of them — the Fireball, for one, widens every skill’s area.',
+      'The {beam} never lets go of the enemy it has taken. To turn it on another, step out of range and come back.',
       'Share out your {passivePoints} Talent points on the title screen to make the stats you want come up more often as Talent Shards.',
       'Once your main skill is at its top, every level-up lets you pick a Talent Shard and keep growing.',
       'Walk up to an altar and it calls up a pack. A Chimera from a Chimera altar is worth ×{scoreChimera} score.',
@@ -773,6 +777,7 @@ export const en: Strings = {
       thunderStrike: 'Thunderstrike',
       drone: 'Drone',
       poisonNova: 'Toxic Burst',
+      beam: 'Beam',
     },
     skillSummaries: {
       meleeStrike: 'A short swing at the nearest enemy, catching everything in the arc.',
@@ -783,6 +788,7 @@ export const en: Strings = {
       thunderStrike: 'Calls a bolt out of the sky onto one enemy near you. If it dies, there is an even chance another bolt falls at once.',
       drone: 'Little remote robots fly up close to the enemies that come within range and shoot them with little guns. When one dies or strays out of range, a drone moves on to the next.',
       poisonNova: 'Poison bursts out from you in a ring, hurting every enemy it reaches and stacking poison on it. Each stack deals damage every second, and every new hit starts the whole poison over, so an enemy that stays close fills up with it.',
+      beam: 'A beam held on the nearest enemy. Every hit on the same enemy builds Focus: {beamStep} more damage a stack, up to {beamMax}. When that enemy dies or gets out of range, it starts over on the next.',
     },
     tags: {
       물리: 'physical',
@@ -800,6 +806,7 @@ export const en: Strings = {
       오라: 'aura',
       독: 'poison',
       범위: 'area',
+      빛: 'light',
     },
     enemies: { boss: 'Ancient Weapon', fugitive: 'Runaway', grunt: 'Grunt', brute: 'Brute', runner: 'Runner', shooter: 'Shooter', erratic: 'Oddity', chimera: 'Chimera' },
     gear: {

@@ -15,6 +15,7 @@ import {
   GEAR,
   SKILL_ICONS,
   POISON_NOVA_FX,
+  BEAM_FX,
   gearTexture,
   SKILL_PICK,
   RANKING,
@@ -111,6 +112,7 @@ export class BootScene extends Phaser.Scene {
     this.createAltarTexture();
     this.createThunderIcon();
     this.createPoisonNovaIcon();
+    this.createBeamIcon();
     this.createStrikeIcon();
     this.createTrophyTexture();
     this.createWebIcon();
@@ -1768,6 +1770,36 @@ export class BootScene extends Phaser.Scene {
     graphics.fillTriangle(c, c - 8, c - 5.2, c + 0.5, c + 5.2, c + 0.5);
     graphics.fillStyle(0xe8ffd0, 0.9);
     graphics.fillCircle(c - 2, c + 1.5, 1.6);
+    graphics.generateTexture(key, size, size);
+    graphics.destroy();
+  }
+
+  /** 광선 (0.167): a ray across a dark badge, a flare where it lands. */
+  private createBeamIcon(): void {
+    const key = SKILL_ICONS.beam?.key;
+    if (!key || this.textures.exists(key)) {
+      return;
+    }
+
+    const size = 32;
+    const c = size / 2;
+    const graphics = this.add.graphics();
+    graphics.fillStyle(0x2a1424, 1);
+    graphics.fillCircle(c, c, size * 0.47);
+    graphics.lineStyle(2, BEAM_FX.glow, 1);
+    graphics.strokeCircle(c, c, size * 0.42);
+    // The ray, from the lower left to the flare at the upper right.
+    const [x0, y0, x1, y1] = [7, 25, 22, 10];
+    graphics.lineStyle(7, BEAM_FX.glow, 0.35).lineBetween(x0, y0, x1, y1);
+    graphics.lineStyle(4, BEAM_FX.color, 1).lineBetween(x0, y0, x1, y1);
+    graphics.lineStyle(1.5, BEAM_FX.core, 1).lineBetween(x0, y0, x1, y1);
+    graphics.fillStyle(BEAM_FX.glow, 0.6).fillCircle(x1, y1, 5);
+    graphics.fillStyle(BEAM_FX.core, 1).fillCircle(x1, y1, 2.6);
+    graphics.lineStyle(1.5, BEAM_FX.core, 0.9);
+    for (let i = 0; i < 4; i++) {
+      const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+      graphics.lineBetween(x1 + Math.cos(angle) * 4, y1 + Math.sin(angle) * 4, x1 + Math.cos(angle) * 7.5, y1 + Math.sin(angle) * 7.5);
+    }
     graphics.generateTexture(key, size, size);
     graphics.destroy();
   }

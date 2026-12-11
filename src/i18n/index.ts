@@ -19,6 +19,7 @@ import {
   SKILL_MASTERY,
   SKILL_HELD_BONUS,
   POISON_NOVA,
+  BEAM,
   RANKING,
   type DailyEnemyBuff,
   type DailyRuleSet,
@@ -145,6 +146,7 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
           bombEvery: droneBomb.every,
           bombShare: pct(droneBomb.damageShare),
           max: POISON_NOVA.maxStacks,
+          beamPierce: pct(BEAM.pierce.damageShare),
         })
       : '';
   }
@@ -163,6 +165,7 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
     heal: voidVortex.healPerKill,
     droneTimes,
     stacks: POISON_NOVA.stacksPerHitAwakened,
+    beamCarry: pct(BEAM.carryShare),
   });
 }
 
@@ -245,11 +248,18 @@ export function heldBonusText(id: SkillId): string {
   if (bonus?.potionChanceScale) {
     lines.push(fill(copy.potionChanceScale, { n: raise(bonus.potionChanceScale) }));
   }
+  if (bonus?.critMultiplier) {
+    lines.push(fill(copy.critMultiplier, { n: Math.round(bonus.critMultiplier * 100) }));
+  }
   return lines.length > 0 ? fill(copy.line, { effects: lines.join(' · ') }) : '';
 }
 
 export function skillSummary(id: SkillId): string {
-  return t().names?.skillSummaries?.[id] ?? SKILLS[id].summary;
+  // 광선's numbers are BEAM's (0.167); the other summaries carry none to fill.
+  return fill(t().names?.skillSummaries?.[id] ?? SKILLS[id].summary, {
+    beamStep: `${Math.round(BEAM.rampPerStack * 100)}%`,
+    beamMax: `+${Math.round(BEAM.rampPerStack * BEAM.maxStacks * 100)}%`,
+  });
 }
 
 export function tagName(tag: SkillTag): string {

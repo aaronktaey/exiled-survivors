@@ -32,7 +32,12 @@ export const DAILY_RULES = {
   /** The first ranking day with rules: 2026-10-26 05:00 KST (the user's "내일부터"). */
   since: Date.UTC(2026, 9, 25, 20, 0, 0),
   /** The skills a day can ban — every one a player can pick. A new skill goes here too. */
-  skills: ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova'] as readonly SkillId[],
+  skills: ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova', 'beam'] as readonly SkillId[],
+  /**
+   * A skill added after rules began joins the draw only from this ranking
+   * day on, like a 재능 (0.167: 광선, from 2026-12-12 03:00 KST).
+   */
+  skillsSince: { beam: Date.UTC(2026, 11, 11, 18, 0, 0) } as Partial<Record<SkillId, number>>,
   /** The 재능 a day can ban: its 파편 stop dropping (TALENT_SHARD.stats). */
   talents: ['damage', 'attackSpeed', 'moveSpeed', 'maxHp', 'area', 'potionHeal'] as readonly ShardStat[],
   /**
@@ -95,11 +100,16 @@ export function dailyRulesFor(dayStart: number): DailyRuleSet | null {
   // The 재능 a day may ban: those it had, never one added after it began.
   const talentsOn = (day: number): readonly ShardStat[] =>
     DAILY_RULES.talents.filter((stat) => (DAILY_RULES.talentsSince[stat] ?? 0) <= day * DAY_MS);
+  // And the skills: those it had, the same way.
+  const skillsOn = (day: number): readonly SkillId[] =>
+    DAILY_RULES.skills.filter((id) => (DAILY_RULES.skillsSince[id] ?? 0) <= day * DAY_MS);
   let picks = [-1, -1, -1];
   let talents = talentsOn(first);
+  let skills = skillsOn(first);
   for (let day = first; day <= last; day++) {
     talents = talentsOn(day);
-    const pools = [DAILY_RULES.skills.length, talents.length, buffs.length];
+    skills = skillsOn(day);
+    const pools = [skills.length, talents.length, buffs.length];
     picks = pools.map((size, i) => {
       if (size === 0) {
         return -1;
@@ -113,7 +123,7 @@ export function dailyRulesFor(dayStart: number): DailyRuleSet | null {
   }
   return {
     day: dayStart,
-    bannedSkill: DAILY_RULES.skills[picks[0]!]!,
+    bannedSkill: skills[picks[0]!]!,
     bannedTalent: talents[picks[1]!]!,
     enemyBuff: buffs[picks[2]!] ?? null,
   };

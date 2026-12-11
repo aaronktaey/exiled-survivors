@@ -518,6 +518,121 @@ await run(`
   return 1;
 `);
 
+// --- 9b. 광선 (0.167): one enemy held, each hit on it a stack more ---
+const beamRules = await run(`
+  const C = window.config, B = C.BEAM, p = s.player;
+  s.spawner.clear();
+  s.choosing = false;
+  const crit = C.PLAYER.critChance;
+  C.PLAYER.critChance = 0;
+  const addXp = s.progression.addXp;
+  s.progression.addXp = () => {};
+  p.setInvulnerable(true);
+  if (!s.owned.has('beam')) s.acquire('beam');
+  const all = s.weapons.slice();
+  const beam = s.weapons.find((w) => w.definition.id === 'beam');
+  window.__beam = beam;
+  const range = s.progression.rangeFor('beam');
+  // A hand-made context: a small hit, so nothing dies before the checks are done.
+  const ctx = { origin: p, enemies: s.spawner.group, damage: 10, cooldownMs: 400, range, hit: s.hitFor('beam'),
+                mastered: false, masteredTwice: false, enemyShots: s.combat.enemyShots, repeatChance: 0 };
+  const put = (dx, dy = 0) => { const e = s.spawner.group.get(p.x + dx, p.y + dy); e.spawn(p.x + dx, p.y + dy, p, 'brute', s.spawner.hooks); return e; };
+  const tick = (c = ctx) => { beam.sinceTickMs = 1e9; beam.update(16, c); };
+  const idle = (c = ctx) => { beam.sinceTickMs = -1e9; beam.update(16, c); };
+  beam.target = undefined; beam.stacks = 0;
+  const out = {};
+
+  // The nearest is taken; the first hit is the bare damage, the next one a stack more.
+  const near = put(60), far = put(140);
+  let hp = near.hp;
+  tick();
+  out.took = beam.target === near;
+  out.first = hp - near.hp;
+  hp = near.hp;
+  tick();
+  out.second = hp - near.hp;
+  out.secondWant = Math.round(ctx.damage * (1 + B.rampPerStack));
+  out.farUntouched = far.hp === far.maxHp;
+  // Stacks stop at the top.
+  for (let i = 0; i < B.maxStacks + 3; i++) tick();
+  out.stacks = beam.stacks;
+  hp = near.hp;
+  tick();
+  out.top = hp - near.hp;
+  out.topWant = Math.round(ctx.damage * (1 + B.rampPerStack * B.maxStacks));
+  // It stays on its enemy, whatever comes nearer.
+  const nearer = put(25);
+  tick();
+  out.stayed = beam.target === near;
+  // Past the leash it lets go, and the next enemy starts from nothing.
+  near.x = p.x + range * B.leash + near.shownRadius + 60;
+  tick();
+  out.letGo = beam.target === nearer;
+  out.fresh = beam.stacks;
+  near.recycle();
+
+  // Its enemy dead: nothing kept — awakened, carryShare of the stacks.
+  beam.stacks = 8;
+  s.combat.hit(nearer, 1e9);
+  idle();
+  out.plainCarry = beam.stacks;
+  out.next = beam.target === far;
+  const third = put(30);
+  beam.target = third; beam.lives = third.lives; beam.stacks = 8;
+  s.combat.hit(third, 1e9);
+  idle({ ...ctx, mastered: true });
+  out.carry = beam.stacks;
+  out.carryWant = Math.floor(8 * B.carryShare);
+
+  // 2차 각성: the beam runs on through, and what else stands in it takes a share.
+  s.spawner.clear();
+  const front = put(60), behind = put(130), aside = put(60, 120);
+  beam.target = undefined; beam.stacks = 0;
+  const behindHp = behind.hp, asideHp = aside.hp, frontHp = front.hp;
+  tick({ ...ctx, masteredTwice: true });
+  out.pierceFront = frontHp - front.hp;
+  out.pierceBehind = behindHp - behind.hp;
+  out.pierceWant = Math.round(ctx.damage * B.pierce.damageShare);
+  out.pierceAside = asideHp - aside.hp;
+
+  out.damage = ctx.damage;
+  out.max = B.maxStacks;
+  out.crit = s.heldBonus.critMultiplier;
+  out.critWant = C.SKILL_HELD_BONUS.beam.critMultiplier;
+  // Left on one enemy for a picture.
+  s.spawner.clear();
+  window.__beamAll = all;
+  s.weapons.splice(0, s.weapons.length, beam);
+  beam.target = undefined; beam.stacks = 0;
+  window.__beamMark = put(150, -60);
+  window.__beamRestore = () => { s.weapons.splice(0, s.weapons.length, ...all); s.progression.addXp = addXp; C.PLAYER.critChance = crit; s.spawner.clear(); };
+  return out;
+`);
+check('광선: it takes the nearest enemy, hits it alone, and each hit on it is a stack stronger',
+  beamRules.took && beamRules.first === beamRules.damage && beamRules.second === beamRules.secondWant && beamRules.farUntouched,
+  JSON.stringify(beamRules));
+check('its stacks stop at maxStacks, and a hit at the top is worth all of them',
+  beamRules.stacks === beamRules.max && beamRules.top === beamRules.topWant, `${beamRules.stacks} stacks, ${beamRules.top} of ${beamRules.topWant}`);
+check('it stays on its enemy whatever comes nearer, lets go past the leash, and starts the next from nothing',
+  beamRules.stayed && beamRules.letGo && beamRules.fresh === 1, `stayed ${beamRules.stayed}, let go ${beamRules.letGo}, ${beamRules.fresh} stack`);
+check('its enemy dead, the next starts from nothing — awakened, from carryShare of the stacks',
+  beamRules.plainCarry === 0 && beamRules.next && beamRules.carry === beamRules.carryWant && beamRules.carry > 0,
+  `plain ${beamRules.plainCarry}, awakened ${beamRules.carry} of ${beamRules.carryWant}`);
+check('awakened twice, the beam runs through: an enemy behind takes a share, one aside nothing',
+  beamRules.pierceFront === beamRules.damage && beamRules.pierceBehind === beamRules.pierceWant && beamRules.pierceAside === 0,
+  `front ${beamRules.pierceFront}, behind ${beamRules.pierceBehind} of ${beamRules.pierceWant}, aside ${beamRules.pierceAside}`);
+check('holding it raises what a critical hit is worth',
+  beamRules.crit === beamRules.critWant && beamRules.crit > 0, `+${beamRules.crit}`);
+await cdp.until(`window.__beam.target === window.__beamMark && window.__beam.stacks >= 3`, 5000, 20);
+await shot('skills-09b-beam');
+const beamLive = await run(`
+  const beam = window.__beam, mark = window.__beamMark;
+  const out = { on: beam.target === mark, stacks: beam.stacks, hurt: mark.hp < mark.maxHp };
+  window.__beamRestore();
+  return out;
+`);
+check('and in a run it holds its enemy and builds stacks on it', beamLive.on && beamLive.stacks >= 3 && beamLive.hurt, JSON.stringify(beamLive));
+
 // --- 0.136: a held run holds the enemies too — no volley stored up behind a card ---
 const heldRun = await cdp.evaluate(`(() => {
   const s = window.game.scene.getScene('GameScene');

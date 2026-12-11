@@ -19,6 +19,7 @@ export type SkillTag =
   | '공허'
   | '오라'
   | '독'
+  | '빛'
   | '범위';
 
 export type SkillId =
@@ -29,7 +30,8 @@ export type SkillId =
   | 'voidOrb'
   | 'thunderStrike'
   | 'drone'
-  | 'poisonNova';
+  | 'poisonNova'
+  | 'beam';
 
 export interface SkillDefinition {
   readonly id: SkillId;
@@ -101,6 +103,14 @@ export const SKILLS: Record<SkillId, SkillDefinition> = {
     upgrades: ['damage', 'attackSpeed', 'range'],
     summary: '생존자를 중심으로 독이 고리처럼 터져 퍼지며, 닿는 모든 적에게 피해를 주고 중독을 쌓습니다. 중독은 중첩마다 초당 피해를 주고, 다시 맞으면 전체 중독 시간이 처음부터 다시 흐릅니다. 곁에 오래 머무는 적일수록 독이 차오릅니다.',
   },
+  // 0.167: a beam held on one enemy, stronger the longer it stays there.
+  beam: {
+    id: 'beam',
+    name: '광선',
+    tags: ['주문', '빛', '원거리'],
+    upgrades: ['damage', 'attackSpeed', 'range'],
+    summary: '가장 가까운 적 하나에게 광선을 계속 쏩니다. 같은 적을 맞힐 때마다 집속이 쌓여 피해가 {beamStep}씩, 최대 {beamMax}까지 늘어납니다. 그 적이 죽거나 사거리를 벗어나면 다음 적에게 처음부터 다시 쌓습니다.',
+  },
 };
 
 /**
@@ -117,6 +127,7 @@ export const DROPPABLE_SKILLS: readonly SkillDefinition[] = [
   SKILLS.thunderStrike,
   SKILLS.drone,
   SKILLS.poisonNova,
+  SKILLS.beam,
 ];
 
 export const ALL_SKILLS: readonly SkillDefinition[] = Object.values(SKILLS);

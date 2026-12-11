@@ -317,6 +317,8 @@ export const SKILL_ICONS: Record<string, { readonly pixel?: PixelIconId; readonl
   drone: { key: 'tex-skill-drone' },
   // Drawn at boot: a drop of poison in a ring (0.122).
   poisonNova: { key: 'tex-skill-poisonNova' },
+  // Drawn at boot: a ray out of a lens (0.167).
+  beam: { key: 'tex-skill-beam' },
 };
 
 /** How big a skill icon is drawn, on the ground and on a card. */
@@ -1089,6 +1091,8 @@ export const PLAYER_LOOK: {
     drone: { robe: 0x3d5a4a, trim: 0x7fe0c0, hood: 0x24382e, prop: 'remote', glow: 0x7fe0c0 },
     // 0.122: a poisoner in moss green, a sickly orb in hand.
     poisonNova: { robe: 0x3a5a22, trim: 0x9be35a, hood: 0x22361a, prop: 'orb', glow: 0x9be35a },
+    // 0.167: a seer in white and rose, a rod that throws the ray.
+    beam: { robe: 0xe6dfe9, trim: 0xff6fb5, hood: 0xb9a9c4, prop: 'rod', glow: 0xff8fc8 },
   },
 };
 
@@ -1144,6 +1148,31 @@ export const lookTexture = (id: string): string => lookFrame(id, 'idle');
 export const lookAnim = (id: string, kind: 'walk' | 'cast'): string => `look-${id}-${kind}`;
 
 /** 감전 (낙뢰 각성): the sparks that crackle round a shocked enemy. */
+/**
+ * 광선 (0.167): the ray is three lines one over the other — a wide faint
+ * glow, the colour, a white core — `width` wide with no 집속 and
+ * `widthFull` at the top, shimmering by `flicker`. `impact` is the flare
+ * where it lands, swelling for `tickMs` each time it hurts. Past the enemy
+ * (2차 각성) it goes on at `pierceAlpha`.
+ */
+export const BEAM_FX = {
+  color: 0xff5aa8,
+  glow: 0xff9fd0,
+  core: 0xfff0f8,
+  width: 2.5,
+  widthFull: 7,
+  glowScale: 2.6,
+  glowAlpha: 0.22,
+  flicker: 0.15,
+  flickerMs: 90,
+  impact: 5,
+  impactFull: 11,
+  tickMs: 140,
+  pierceAlpha: 0.55,
+  /** Sparks thrown off where it lands, more with the stacks. */
+  sparks: 3,
+} as const;
+
 /** 독성폭발's ring and the bubble over a poisoned enemy (0.122). */
 export const POISON_NOVA_FX = {
   color: 0x6fd13a,

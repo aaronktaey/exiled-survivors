@@ -188,6 +188,7 @@ export function guideValues(): Record<string, string | number> {
     thornyAffix: affixName('thorny'),
     apothecaryAffix: affixName('apothecary'),
     poisonNova: skillName('poisonNova'),
+    beam: skillName('beam'),
     subSkillsMax: SUB_SKILLS.max,
     choices: SKILL_PICK.choices,
     bossFirst: seconds(BOSS.firstMs),
