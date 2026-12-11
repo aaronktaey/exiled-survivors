@@ -234,7 +234,7 @@ export interface Strings {
       /** {beamCarry} */
       readonly beam: string;
       /** {slamAmp} */
-      readonly groundSlam: string;
+      readonly thrust: string;
     };
     /** 2차 각성 (SKILL_MASTERY.second): its banner, its card line, and one line a skill. */
     readonly title2: string;
@@ -253,7 +253,7 @@ export interface Strings {
       /** {beamPierce} */
       readonly beam: string;
       /** {slamWaveScale} {slamWaveShare} */
-      readonly groundSlam: string;
+      readonly thrust: string;
     };
   };
   /** 밸런스: the admin's dial panel. */

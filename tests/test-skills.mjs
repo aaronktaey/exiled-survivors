@@ -645,9 +645,9 @@ const beamLive = await run(`
 `);
 check('and in a run it holds its enemy and builds stacks on it', beamLive.on && beamLive.stacks >= 3 && beamLive.hurt, JSON.stringify(beamLive));
 
-// --- 9c. 내려찍기 (0.172): everything round the survivor struck and stunned, harder at the middle ---
-const slamRules = await run(`
-  const C = window.config, G = C.GROUND_SLAM, p = s.player;
+// --- 9c. 찌르기 (0.174): a spear through the line, the whole hit on the first and less on each behind ---
+const thrustRules = await run(`
+  const C = window.config, T = C.THRUST, p = s.player;
   s.spawner.clear();
   s.choosing = false;
   const crit = C.PLAYER.critChance;
@@ -655,141 +655,105 @@ const slamRules = await run(`
   const addXp = s.progression.addXp;
   s.progression.addXp = () => {};
   p.setInvulnerable(true);
-  if (!s.owned.has('groundSlam')) s.acquire('groundSlam');
+  if (!s.owned.has('thrust')) s.acquire('thrust');
   const all = s.weapons.slice();
-  const slam = s.weapons.find((w) => w.definition.id === 'groundSlam');
-  const range = s.progression.rangeFor('groundSlam');
+  const spear = s.weapons.find((w) => w.definition.id === 'thrust');
+  const range = s.progression.rangeFor('thrust');
   // A hand-made context: a hit small enough that nothing dies before the checks are done.
-  const ctx = { origin: p, enemies: s.spawner.group, damage: 20, cooldownMs: 1000, range, hit: s.hitFor('groundSlam'),
+  const ctx = { origin: p, enemies: s.spawner.group, damage: 100, cooldownMs: 1000, range, hit: s.hitFor('thrust'),
                 mastered: false, masteredTwice: false, enemyShots: s.combat.enemyShots, repeatChance: 0 };
   const put = (dx, dy = 0, kind = 'brute') => { const e = s.spawner.group.get(p.x + dx, p.y + dy); e.spawn(p.x + dx, p.y + dy, p, kind, s.spawner.hooks); return e; };
-  const cast = (c = ctx) => { slam.castNow(); slam.update(16, c); };
-  const out = {};
+  const cast = (c = ctx) => { spear.castNow(); spear.update(16, c); };
+  const lost = (e) => e.maxHp - e.hp;
+  const out = { damage: ctx.damage, falloff: T.falloff, minShare: T.minShare };
 
-  // On the survivor: the whole hit. At the rim: edgeShare of it. Past it: nothing.
-  const mid = put(4);
-  const r = mid.shownRadius;
-  const rim = put(0, range + r - 0.5), beyond = put(-(range + r + 30));
+  // Four in a row to the right, one off the line, one behind, one past the reach.
+  const row = [put(30), put(60), put(90), put(range - 2)];
+  const r = row[0].shownRadius;
+  const aside = put(60, T.width / 2 + r + 6), behind = put(-(r + 30)), beyond = put(range + r + 20);
   cast();
-  out.mid = mid.maxHp - mid.hp;
-  out.rim = rim.maxHp - rim.hp;
-  out.rimWant = Math.round(ctx.damage * G.edgeShare);
-  out.beyond = beyond.maxHp - beyond.hp;
-  // Struck is stunned: it neither steps nor throws, and without the 각성 takes no more for it.
-  out.stunned = mid.isStunned && mid.isFrozen && rim.isStunned;
-  out.spared = !beyond.isStunned;
-  out.plainAmp = mid.stunAmplify;
-  // It wears off after stunMs.
-  for (let t = 0; t < G.stunMs + 100; t += 50) mid.update(0, 50);
-  out.woreOff = !mid.isStunned && !mid.isFrozen;
-  // Fresh out of a stun it cannot be stunned again; after stunRestMs it can.
-  cast();
-  out.rested = !mid.isStunned;
-  for (let t = 0; t < G.stunRestMs + 50; t += 50) mid.update(0, 50);
-  cast();
-  out.again = mid.isStunned;
-  // No enemy in reach: it waits rather than strike the air.
+  out.row = row.map(lost);
+  out.want = row.map((_, i) => Math.round(ctx.damage * Math.max(T.minShare, Math.pow(T.falloff, i))));
+  out.aside = lost(aside); out.behind = lost(behind); out.beyond = lost(beyond);
+  out.plainFollow = spear.followups.length;
+
+  // No enemy in reach: it waits rather than stab the air.
   s.spawner.clear();
-  const before = slam.slams;
+  const before = spear.thrusts;
   put(range + 200);
   cast();
-  out.waited = slam.slams === before;
+  out.waited = spear.thrusts === before;
 
-  // A 우두머리 is stunned only a share of the time.
+  // 각성: a second jab follows for a share of the hit.
   s.spawner.clear();
-  const boss = put(40, 0, 'boss');
-  cast();
-  out.bossStunned = boss.isStunned;
-  for (let t = 0; t < G.stunMs * G.bossStunShare + 50; t += 50) boss.update(0, 50);
-  out.bossFree = !boss.isStunned && !boss.isFrozen && G.bossStunShare < 1;
-
-  // A 키메라 is struck but never stunned.
-  s.spawner.clear();
-  const chimera = put(30, 0, 'chimera');
-  cast();
-  out.chimeraHurt = chimera.hp < chimera.maxHp;
-  out.chimeraStunned = chimera.isStunned || chimera.isFrozen;
-
-  // 각성: a stunned enemy takes stunAmplify more from every hit — not from the blow that stuns it.
-  s.spawner.clear();
-  const amp = put(4);
+  const one = put(40);
   cast({ ...ctx, mastered: true });
-  out.blow = amp.maxHp - amp.hp;
-  out.amp = amp.stunAmplify;
-  let hp = amp.hp;
-  s.combat.hit(amp, 100);
-  out.ampHit = hp - amp.hp;
-  out.ampWant = Math.round(100 * (1 + G.stunAmplify));
+  out.first = lost(one);
+  out.queued = spear.followups.length;
+  for (let t = 0; t < T.again.delayMs + 32; t += 16) spear.update(16, { ...ctx, mastered: true, cooldownMs: 1e9 });
+  out.second = lost(one) - out.first;
+  out.secondWant = Math.round(ctx.damage * T.again.damageShare);
+  out.left = spear.followups.length;
 
-  // 2차 각성: a wave follows, wider, for a share, the same at any distance, stunning no one.
+  // 2차 각성: further, and nothing lost on the way.
   s.spawner.clear();
-  const inner = put(4), outer = put(0, range * (1 + G.aftershock.radiusScale) / 2 + inner.shownRadius);
+  const near = put(30), far = put(range * (1 + T.pierce.reachScale) / 2 + near.shownRadius);
+  cast();
+  out.farPlain = lost(far);
   cast({ ...ctx, masteredTwice: true });
-  out.queued = slam.aftershocks.length;
-  out.outerBlow = outer.maxHp - outer.hp;
-  hp = inner.hp;
-  for (let t = 0; t < G.aftershock.delayMs + 32; t += 16) slam.update(16, { ...ctx, masteredTwice: true, cooldownMs: 1e9 });
-  out.waveInner = hp - inner.hp;
-  out.waveOuter = outer.maxHp - outer.hp;
-  out.waveWant = Math.round(ctx.damage * G.aftershock.damageShare);
-  out.waveStun = outer.isStunned;
-  out.left = slam.aftershocks.length;
+  out.farTwice = lost(far);
+  out.reachScale = T.pierce.reachScale;
 
   // 보유 효과: an enemy's shot does less.
   out.held = s.heldBonus.shotDamageScale;
-  out.heldWant = C.SKILL_HELD_BONUS.groundSlam.shotDamageScale;
+  out.heldWant = C.SKILL_HELD_BONUS.thrust.shotDamageScale;
   p.setInvulnerable(false);
   p.invulnerableUntil = 0;
-  hp = p.hp;
+  let hp = p.hp;
   p.takeShot(20);
   out.shot = hp - p.hp;
   p.heal(1e9);
   p.setInvulnerable(true);
 
-  out.damage = ctx.damage;
-  out.ampShare = G.stunAmplify;
-  // Left striking a few for a picture.
+  // Left stabbing a few for a picture.
   s.spawner.clear();
-  s.weapons.splice(0, s.weapons.length, slam);
-  window.__slam = slam;
-  window.__slamMarks = [put(30), put(-40, 20), put(10, -50)];
-  window.__slamRestore = () => {
-    s.weapons.splice(0, s.weapons.length, ...all.filter((w) => w !== slam));
-    s.owned.delete('groundSlam');
+  s.weapons.splice(0, s.weapons.length, spear);
+  window.__spear = spear;
+  window.__spearMarks = [put(40), put(70, 4), put(95, -4)];
+  window.__spearRestore = () => {
+    s.weapons.splice(0, s.weapons.length, ...all.filter((w) => w !== spear));
+    s.owned.delete('thrust');
     s.heldBonus = C.heldBonusFor(s.owned);
     p.applyHeld(s.heldBonus);
     s.progression.addXp = addXp; C.PLAYER.critChance = crit; s.spawner.clear();
   };
   return out;
 `);
-check('내려찍기: the whole hit at the middle, edgeShare of it at the rim, nothing past it',
-  slamRules.mid === slamRules.damage && Math.abs(slamRules.rim - slamRules.rimWant) <= 1 && slamRules.beyond === 0,
-  `mid ${slamRules.mid}, rim ${slamRules.rim} of ${slamRules.rimWant}, beyond ${slamRules.beyond}`);
-check('what it strikes is stunned for stunMs — still, and no weaker for it without the 각성',
-  slamRules.stunned && slamRules.spared && slamRules.plainAmp === 0 && slamRules.woreOff, JSON.stringify(slamRules));
-check('fresh out of a stun it cannot be stunned again until stunRestMs has passed', slamRules.rested && slamRules.again, `rested ${slamRules.rested}, again ${slamRules.again}`);
-check('with no enemy in reach it waits', slamRules.waited);
-check('a 우두머리 is stunned for only bossStunShare of it', slamRules.bossStunned && slamRules.bossFree, `stunned ${slamRules.bossStunned}, free ${slamRules.bossFree}`);
-check('a 키메라 is hurt but never stunned', slamRules.chimeraHurt && !slamRules.chimeraStunned);
-check('awakened, a stunned enemy takes stunAmplify more from the next hit, not from the blow itself',
-  slamRules.blow === slamRules.damage && slamRules.amp === slamRules.ampShare && slamRules.ampHit === slamRules.ampWant,
-  `blow ${slamRules.blow}, then ${slamRules.ampHit} of ${slamRules.ampWant}`);
-check('awakened twice, a wider wave follows for a share: it reaches past the blow, and stuns no one',
-  slamRules.queued === 1 && slamRules.outerBlow === 0 && slamRules.waveInner === slamRules.waveWant &&
-  slamRules.waveOuter === slamRules.waveWant && !slamRules.waveStun && slamRules.left === 0,
-  `inner ${slamRules.waveInner}, outer ${slamRules.waveOuter} of ${slamRules.waveWant}`);
+check('찌르기: the whole hit on the first on the line, falloff on each behind it, never under minShare',
+  thrustRules.row.every((n, i) => Math.abs(n - thrustRules.want[i]) <= 1) && thrustRules.row[0] === thrustRules.damage,
+  `took ${thrustRules.row} of ${thrustRules.want}`);
+check('what stands off the line, behind the survivor or past the reach is not touched',
+  thrustRules.aside === 0 && thrustRules.behind === 0 && thrustRules.beyond === 0 && thrustRules.plainFollow === 0,
+  `aside ${thrustRules.aside}, behind ${thrustRules.behind}, beyond ${thrustRules.beyond}`);
+check('with no enemy in reach it waits', thrustRules.waited);
+check('awakened, a second jab follows for again.damageShare of the hit',
+  thrustRules.first === thrustRules.damage && thrustRules.queued === 1 && thrustRules.second === thrustRules.secondWant && thrustRules.left === 0,
+  `first ${thrustRules.first}, then ${thrustRules.second} of ${thrustRules.secondWant}`);
+check('awakened twice, the spear reaches further and loses nothing on the way',
+  thrustRules.reachScale > 1 && thrustRules.farPlain === 0 && thrustRules.farTwice === thrustRules.damage,
+  `past the reach: ${thrustRules.farPlain} plain, ${thrustRules.farTwice} awakened twice`);
 check('holding it takes a share off an enemy shot',
-  slamRules.held === slamRules.heldWant && slamRules.held < 1 && slamRules.shot === Math.round(20 * slamRules.heldWant),
-  `×${slamRules.held}, a 20 shot took ${slamRules.shot}`);
-await cdp.until(`window.__slam.slams >= 2 && window.__slamMarks.some((e) => e.active && e.isStunned)`, 8000, 20);
-await shot('skills-09c-groundSlam');
-const slamLive = await run(`
-  const out = { slams: window.__slam.slams, hurt: window.__slamMarks.some((e) => !e.active || e.hp < e.maxHp) };
-  window.__slamRestore();
-  out.gone = !s.owned.has('groundSlam') && s.heldBonus.shotDamageScale === 1;
+  thrustRules.held === thrustRules.heldWant && thrustRules.held < 1 && thrustRules.shot === Math.round(20 * thrustRules.heldWant),
+  `×${thrustRules.held}, a 20 shot took ${thrustRules.shot}`);
+await cdp.until(`window.__spear.thrusts >= 2 && window.__spear.stabs.length > 0 && window.__spear.stabs[0].ageMs > 60 && window.__spear.stabs[0].ageMs < 130`, 8000, 5);
+await shot('skills-09c-thrust');
+const thrustLive = await run(`
+  const out = { thrusts: window.__spear.thrusts, hurt: window.__spearMarks.some((e) => !e.active || e.hp < e.maxHp) };
+  window.__spearRestore();
+  out.gone = !s.owned.has('thrust') && s.heldBonus.shotDamageScale === 1;
   return out;
 `);
-check('and in a run it lands on what stands round the survivor', slamLive.slams >= 2 && slamLive.hurt && slamLive.gone, JSON.stringify(slamLive));
+check('and in a run it runs through what stands before the survivor', thrustLive.thrusts >= 2 && thrustLive.hurt && thrustLive.gone, JSON.stringify(thrustLive));
 
 // --- 0.136: a held run holds the enemies too — no volley stored up behind a card ---
 const heldRun = await cdp.evaluate(`(() => {

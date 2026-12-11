@@ -15,6 +15,32 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.174',
+    date: '2026-12-11',
+    changes: {
+      ko: [
+        '내려찍기가 사라지고 새 스킬 찌르기가 들어왔습니다. 가장 가까운 적을 향해 창을 빠르게 내질러, 사거리 끝까지 일직선으로 꿰뚫습니다(피해 80, 초당 1.2회, 사거리 110). 처음 닿은 적은 온전한 피해를 받고, 그 뒤의 적일수록 피해가 30%씩 줄어듭니다(최소 30%).',
+        '찌르기 강화: 피해 · 공격속도 · 사거리. 무기 공격력 계수 0.5. 1차 각성: 찌를 때마다 곧바로 한 번 더 찔러 피해의 40%를 줍니다. 2차 각성: 창이 30% 더 멀리 뻗고, 뒤의 적에게도 피해가 줄지 않습니다. 보유 효과: 받는 투사체 피해 10% 감폭.',
+        '내려찍기를 들고 저장한 판은 이어서 할 수 없어 지워집니다. 기절 효과도 함께 사라졌습니다.',
+      ],
+      en: [
+        'Ground Slam is gone and a new skill, Thrust, takes its place: a quick spear thrust at the nearest enemy that runs straight through to the end of its reach (80 damage, 1.2 a second, reach 110). The first enemy it meets takes the whole hit, and each one behind it 30% less (never under 30%).',
+        'Thrust upgrades: damage, attack speed and reach. Its weapon attack coefficient is 0.5. First awakening: every thrust is followed at once by a second jab for 40% of the damage. Second awakening: the spear reaches 30% farther and loses no damage on the enemies behind. Held effect: 10% less projectile damage taken.',
+        'A saved run that held Ground Slam cannot be continued and is cleared. The stun went with it.',
+      ],
+      ja: [
+        '叩きつけがなくなり、新スキル「突き」が入りました。いちばん近い敵に向けて槍を素早く突き出し、射程の端まで一直線に貫きます（ダメージ 80、毎秒 1.2 回、射程 110）。最初に当たった敵は全ダメージを受け、その後ろの敵ほどダメージが 30% ずつ減ります（最低 30%）。',
+        '突きの強化：ダメージ・攻撃速度・射程。武器攻撃力係数 0.5。1次覚醒：突くたびにすぐもう一度突き、ダメージの 40% を与えます。2次覚醒：槍が 30% 遠くまで届き、後ろの敵にもダメージが減りません。保有効果：受ける投射物ダメージ 10% 減少。',
+        '叩きつけを持ったままセーブしたランは続きから遊べず、消去されます。気絶効果もなくなりました。',
+      ],
+      zh: [
+        '重击被移除，新技能“突刺”加入：向最近的敌人迅速刺出长枪，沿直线贯穿到射程尽头（伤害 80，每秒 1.2 次，射程 110）。最先碰到的敌人承受全部伤害，其后的敌人每个依次减少 30%（最低 30%）。',
+        '突刺的强化：伤害、攻击速度、射程。武器攻击力系数 0.5。一次觉醒：每次突刺后立刻再刺一次，造成 40% 的伤害。二次觉醒：长枪多伸出 30%，对后面的敌人伤害也不再衰减。持有效果：受到的投射物伤害减少 10%。',
+        '带着重击存档的对局无法继续，会被清除。击晕效果也一并移除。',
+      ],
+    },
+  },
+  {
     version: '0.173',
     date: '2026-12-11',
     changes: {

@@ -32,7 +32,7 @@ export type SkillId =
   | 'drone'
   | 'poisonNova'
   | 'beam'
-  | 'groundSlam'
+  | 'thrust'
 
 export interface SkillDefinition {
   readonly id: SkillId;
@@ -112,13 +112,13 @@ export const SKILLS: Record<SkillId, SkillDefinition> = {
     upgrades: ['damage', 'attackSpeed', 'range'],
     summary: '가장 가까운 적 하나에게 광선을 계속 쏩니다. 같은 적을 맞힐 때마다 집속이 쌓여 피해가 {beamStep}씩, 최대 {beamMax}까지 늘어납니다. 그 적이 죽거나 사거리를 벗어나면 다음 적에게 처음부터 다시 쌓습니다. 광선은 적을 꿰뚫고 사거리 끝까지 뻗어, 지나간 다른 적에게도 피해의 {beamShare}를 줍니다.',
   },
-  // 0.172: a slow, heavy blow round the survivor that leaves what it hits stunned.
-  groundSlam: {
-    id: 'groundSlam',
-    name: '내려찍기',
-    tags: ['물리', '공격', '근접', '범위'],
+  // 0.174 (in 내려찍기's place): a quick spear thrust through a line of enemies.
+  thrust: {
+    id: 'thrust',
+    name: '찌르기',
+    tags: ['물리', '공격', '근접', '관통'],
     upgrades: ['damage', 'attackSpeed', 'range'],
-    summary: '발밑을 느리고 무겁게 내려찍어 주변의 모든 적에게 피해를 주고 {slamStun}초 동안 기절시킵니다. 가운데에서 가장 강하고, 가장자리로 갈수록 약해져 끝에서는 {slamEdge}가 됩니다. 기절이 풀린 적은 {slamRest}초 동안 다시 기절하지 않습니다.',
+    summary: '가장 가까운 적을 향해 창을 빠르게 내지릅니다. 창은 사거리 끝까지 일직선으로 꿰뚫어, 처음 닿은 적에게 온전한 피해를 주고 그 뒤의 적일수록 피해가 {thrustFall}씩 줄어듭니다(최소 {thrustMin}).',
   },
 };
 
@@ -137,7 +137,7 @@ export const DROPPABLE_SKILLS: readonly SkillDefinition[] = [
   SKILLS.drone,
   SKILLS.poisonNova,
   SKILLS.beam,
-  SKILLS.groundSlam,
+  SKILLS.thrust,
 ];
 
 export const ALL_SKILLS: readonly SkillDefinition[] = Object.values(SKILLS);

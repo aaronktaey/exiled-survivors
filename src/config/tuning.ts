@@ -37,7 +37,7 @@ export interface DialSpec {
   readonly maxFactor?: number;
 }
 
-const SKILL_IDS = ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova', 'beam', 'groundSlam'] as const;
+const SKILL_IDS = ['meleeStrike', 'fireball', 'chainLightning', 'iceSpear', 'voidOrb', 'thunderStrike', 'drone', 'poisonNova', 'beam', 'thrust'] as const;
 
 /** What each skill's page holds, beyond damage, speed and reach. */
 const SKILL_EXTRAS: Record<(typeof SKILL_IDS)[number], readonly string[]> = {
@@ -50,7 +50,7 @@ const SKILL_EXTRAS: Record<(typeof SKILL_IDS)[number], readonly string[]> = {
   drone: ['droneCount'],
   poisonNova: [],
   beam: [],
-  groundSlam: [],
+  thrust: [],
 };
 
 const skillDials: DialSpec[] = SKILL_IDS.flatMap((skill) => [

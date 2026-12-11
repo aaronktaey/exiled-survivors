@@ -852,43 +852,39 @@ Read `git log` for what changed and when. What is not in the log:
   Sound borrows 공허구체's. The four the user did not pick, if asked for:
   지뢰 (laid as the survivor walks), 회전 칼날 (out and back), 방벽 (a shield
   that bursts), 산탄 (a cone).
-- **내려찍기 (0.172; the user asked for melee skills, took two off a list of
-  three — 내려찍기 and 회전베기 — then, with both built, kept only this one:
-  "내려찍기만 추가하자 … 너무 사기로 만들면 안된다").** id `groundSlam`,
-  `weapons/GroundSlam.ts`, `GROUND_SLAM`, `GROUND_SLAM_FX`. Every cooldown,
-  with an enemy in reach, everything within the range of the survivor
-  (measured to an enemy's drawn edge, `shownRadius`) takes the hit — whole
-  at the middle, `edgeShare` at the rim — and is 기절 `stunMs`. Its range is
-  an area: in `AREA_RANGED` (GameScene) with 타격 and 독성폭발, so
-  `areaScale` widens it. Picks 피해 · 공격속도 · 범위; tags 물리 · 공격 ·
-  근접 · 범위.
-  - Set low on purpose, none of the numbers the user's: 240 · 0.4 · 85 is 96
-    a second at the middle and 48 at the rim, ~64 over the circle, against
-    타격's 110 in its arc and 독성폭발's ~143 at ten stacks. What it has for
-    that is the stun and hitting all round. The 광선 shipped at paper parity
-    and was cut twice within the hour (0.170–0.171) — raise this only on the
-    user's word, by how play feels. `attackCoeff` 1.5: what 타격 takes of a
-    weapon's attack in a second (0.61 swings) at 0.4 blows a second.
-  - Three brakes on the stun: a 키메라 (`unstoppable`) shrugs it off, a
-    우두머리 is held `bossStunShare` (half) of it, and nothing is stunned
-    again within `stunRestMs` of it wearing off — at twenty 공격속도 picks
-    the blow lands every 0.5s, under the stun's 0.6s, and without the rest
-    nothing in reach would ever move.
-  - 각성: a 기절 enemy takes `stunAmplify` more from every hit (the blow
-    lands before the stun, so not from itself). 2차: `aftershock` — a wave
-    from the same spot `delayMs` later, `radiusScale` × the range,
-    `damageShare`, flat, stunning no one. 보유 효과: `shotDamageScale` (a
-    `HeldSkillBonus` key: `Player.takeShot`, which `onEnemyShotHit` calls —
-    an enemy's shot only, not a 우두머리's laser or leap). Sound borrows
-    화염구's; its look holds a `hammer` (a LookProp).
-  - **기절 is `Enemy.stun(durationMs, amplify, restMs)`**: `freeze` plus
-    `stunMs`/`stunGain`, refused while `stunGuardMs` (the stun and its rest)
-    runs; `CombatSystem.hit` multiplies by 1 + `enemy.stunAmplify` beside
-    감전. The stars over a stunned enemy are drawn by the weapon.
-  - 회전베기 (a spin all round, +6% a spin for each enemy caught, up to ten)
-    was built and tested, then left out on the user's word; it is in git
-    (9f3f361, `weapons/Whirlwind.ts`) if asked for. The third on the list:
-    찌르기 (a line through the nearest enemy, strongest on the first).
+- **찌르기 (0.174, in 내려찍기's place — the user, the day 0.172 shipped:
+  "내려찍기 이거 너무 별로", then "내려찍기 없애고, 찌르기로 바꾸자 … 창으로
+  찌르는듯한 이펙트").** id `thrust`, `weapons/Thrust.ts`, `THRUST`
+  (balance.ts), `THRUST_FX`. Every cooldown, with an enemy's drawn edge in
+  reach, a spear goes at the nearest and through everything on the line
+  (`THRUST.width`, measured to `shownRadius`) to the skill's range: the
+  first it meets takes the whole hit, each one behind `falloff` of the one
+  before, never under `minShare`. Its range is a reach, not an area — not in
+  `AREA_RANGED`, so `areaScale` does not lengthen it. Picks 피해 · 공격속도 ·
+  사거리; tags 물리 · 공격 · 근접 · 관통.
+  - Numbers are Claude's, not the user's: 80 · 1.2 · 110 is 96 a second on
+    the first enemy, 67 and 47 on the next two, against 타격's 110 in its
+    arc; `attackCoeff` 0.5 (타격's share of a sword a second at 1.2 thrusts).
+    The user's standing word is that a melee skill must not be overpowered;
+    내려찍기 at ~64 a second and one blow every 2.5s was what they called
+    별로, so do not go back that low or that slow.
+  - 각성: `again` — a second jab `delayMs` later for `damageShare`, aimed
+    afresh (`Thrust.followups`). 2차: `pierce.reachScale` × the reach and no
+    falloff. 보유 효과: `shotDamageScale` (내려찍기's before; `Player.takeShot`,
+    an enemy's shot only, not a 우두머리's laser or leap).
+  - The effect is drawn by the weapon, one Graphics: the shaft from the
+    survivor's hand out to a leaf head with a red tassel, out in `outMs`,
+    held, drawn back and faded; a lance of light and streaks beside it, a
+    glint at full stretch, a puncture and sparks on each enemy run through;
+    gold at the 2차. `tests/look-thrust.mjs` (not a suite) slows it twenty
+    times and shoots it close up to `shots/look-thrust-*.png`. Sound
+    borrows 타격's; the look holds a `spear` (얼음창's prop, other colours).
+  - **내려찍기 went whole**: `GroundSlam.ts`, `GROUND_SLAM(_FX)`, the `hammer`
+    prop, and 기절 (`Enemy.stun`, `stunAmplify` in `CombatSystem.hit`) — in
+    git (5a813e0 is 0.173) with 회전베기 (9f3f361, `weapons/Whirlwind.ts`).
+    A saved run holding a skill id not in `SKILLS` is thrown away by
+    `saveGame.read` (its weapon is gone and its level is read off stats);
+    a board row or 내 기록 with `groundSlam` shows no icon, as any unknown id.
 - **The start pick past nine cards (0.172).** Ten skills made a fourth
   row, and a phone lying down then had cards 51 high with their lines over
   each other. `SkillPickScene` now takes as many across as keep it to three

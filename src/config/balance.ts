@@ -31,7 +31,7 @@ export const BALANCE = {
     drone: 1,
     poisonNova: 1,
     beam: 1,
-    groundSlam: 1,
+    thrust: 1,
   } as Record<SkillId, number>,
   /**
    * 무기 공격력 계수 (0.122, the user's ask): how much of the weapon's attack
@@ -52,9 +52,9 @@ export const BALANCE = {
     // and the stacks multiply it: a top sword raised 광선 by 58% and 타격 by
     // 19%, measured on a 고대병기).
     beam: 0.15,
-    // 0.172: what 타격 takes of a weapon's attack in a second (its 0.61
-    // swings) — 내려찍기 lands 0.4 times a second.
-    groundSlam: 1.5,
+    // 0.174: what 타격 takes of a weapon's attack in a second (its 0.61
+    // swings) — 찌르기 lands 1.2 times a second.
+    thrust: 0.5,
   } as Record<SkillId, number>,
 };
 
@@ -1406,7 +1406,7 @@ export interface HeldSkillBonus {
   readonly potionChanceScale?: number;
   /** Added to what a critical hit is worth (0.167: 광선's 치명타 피해, 0.25 is ×2 → ×2.25). */
   readonly critMultiplier?: number;
-  /** What an enemy's shot does to the survivor, multiplied (0.172: 내려찍기's 투사체 피해 감폭). */
+  /** What an enemy's shot does to the survivor, multiplied (0.172: 내려찍기's, 찌르기's since 0.174). */
   readonly shotDamageScale?: number;
 }
 
@@ -1424,7 +1424,7 @@ export const SKILL_HELD_BONUS: Record<SkillId, HeldSkillBonus> = {
   // ×1.2 until 0.131.
   poisonNova: { potionChanceScale: 1.1 },
   beam: { critMultiplier: 0.25 },
-  groundSlam: { shotDamageScale: 0.9 },
+  thrust: { shotDamageScale: 0.9 },
 };
 
 /** Every 보유 효과 of the skills held, folded: points added, scales multiplied. */
@@ -1539,27 +1539,21 @@ export const BEAM = {
 } as const;
 
 /**
- * 내려찍기 (0.172): a slow, heavy blow on the ground under the survivor.
- * Everything within the skill's range (to its drawn edge) takes the hit —
- * whole at the middle, falling evenly to `edgeShare` of it at the rim — and
- * is 기절 for `stunMs` (Enemy.stun: no step, no shot). Kept from being too
- * much (the user's word: "너무 사기로 만들면 안된다"): a 키메라 shrugs the
- * stun off, a 우두머리 is held only `bossStunShare` of it, and nothing can
- * be stunned again until `stunRestMs` after it wears off — with every
- * 공격속도 pick the blow lands twice a second, and without the rest nothing
- * in reach would ever move again.
- * 각성: a 기절 enemy takes `stunAmplify` more from every hit while it lasts.
- * 2차 각성: `aftershock.delayMs` later a second wave goes out from the same
- * spot to `radiusScale` × the range, `damageShare` of the hit on all it
- * reaches, the same at any distance, stunning no one (weapons/GroundSlam.ts).
+ * 찌르기 (0.174, in 내려찍기's place — the user: "너무 별로"): a quick spear
+ * thrust at the nearest enemy, through everything on the line to the
+ * skill's range, `width` wide. The first enemy the spear meets takes the
+ * whole hit, each one behind it `falloff` of the one before, never under
+ * `minShare`.
+ * 각성: `again.delayMs` after every thrust a second jab for
+ * `again.damageShare` of the hit. 2차 각성: `pierce.reachScale` × the reach,
+ * and nothing lost on the way (weapons/Thrust.ts).
  */
-export const GROUND_SLAM = {
-  edgeShare: 0.5,
-  stunMs: 600,
-  bossStunShare: 0.5,
-  stunRestMs: 1500,
-  stunAmplify: 0.2,
-  aftershock: { delayMs: 350, radiusScale: 1.5, damageShare: 0.4 },
+export const THRUST = {
+  width: 22,
+  falloff: 0.7,
+  minShare: 0.3,
+  again: { delayMs: 140, damageShare: 0.4 },
+  pierce: { reachScale: 1.3 },
 } as const;
 
 /** The instant arc 연쇄번개 draws as it walks through a crowd. */
@@ -2049,16 +2043,15 @@ export const SKILL_BASE: Record<SkillId, SkillBaseStats> = {
     recastChance: 0,
     droneCount: 0,
   },
-  // 내려찍기 (0.172): `range` is how far the blow reaches round the survivor,
-  // attackSpeed how often it lands. 240 once every 2.5s is 96 a second at
-  // the middle and 48 at the rim — about 64 over the whole circle, well
-  // under 타격's 110 in its arc and 독성폭발's ~143 at ten stacks; what it
-  // has for that is the stun and hitting all round. Set low on purpose
-  // (the 광선 shipped at paper parity and had to be cut twice).
-  groundSlam: {
-    damage: 240,
-    attackSpeed: 0.4,
-    range: 85,
+  // 찌르기 (0.174): `range` is how far the spear goes, attackSpeed how often
+  // it thrusts. 80 at 1.2 a second is 96 a second on the first enemy on the
+  // line, 67 on the second, 47 on the third — a little under 타격's 110 on
+  // one enemy, and a line where 타격 has an arc. None of it the user's
+  // numbers; they asked only that a melee skill not be overpowered (0.172).
+  thrust: {
+    damage: 80,
+    attackSpeed: 1.2,
+    range: 110,
     projectileSpeed: 0,
     chainCount: 0,
     pierceCount: 0,

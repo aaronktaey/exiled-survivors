@@ -3,7 +3,7 @@ import type { ShardStat } from '@/config';
 import { gearTitle } from '@/i18n';
 import { openRecord, sealRecord } from '@/systems/Seal';
 import type { SkillStats } from '@/systems/Progression';
-import type { SkillId } from '@/weapons/skills';
+import { SKILLS, type SkillId } from '@/weapons/skills';
 import type { GearItem } from '@/systems/Gear';
 import type { EnemyKind } from '@/config';
 
@@ -106,6 +106,13 @@ export const saveGame = {
       // three slots, 룬): a game that is no more since 0.80 went back to
       // 0.67's. It is thrown away.
       if ('kit' in parsed) {
+        saveGame.clear();
+        return null;
+      }
+      // A run holding a skill that is no more (내려찍기, 0.172–0.173: 찌르기
+      // took its place in 0.174) has no weapon to fight with, and its level
+      // is read off stats the new skill does not share. Thrown away too.
+      if (Object.keys(parsed.skills ?? {}).some((id) => !(id in SKILLS))) {
         saveGame.clear();
         return null;
       }

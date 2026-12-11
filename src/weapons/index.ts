@@ -11,7 +11,7 @@ export { ThunderStrike } from '@/weapons/ThunderStrike';
 export { Drone } from '@/weapons/Drone';
 export { PoisonNova } from '@/weapons/PoisonNova';
 export { Beam } from '@/weapons/Beam';
-export { GroundSlam } from '@/weapons/GroundSlam';
+export { Thrust } from '@/weapons/Thrust';
 export { ProjectileWeapon } from '@/weapons/ProjectileWeapon';
 export { findNearest, findNearestEnemy, type Weapon, type WeaponContext } from '@/weapons/Weapon';
 export {

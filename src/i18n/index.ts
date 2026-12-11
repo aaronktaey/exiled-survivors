@@ -20,7 +20,7 @@ import {
   SKILL_HELD_BONUS,
   POISON_NOVA,
   BEAM,
-  GROUND_SLAM,
+  THRUST,
 } from '@/config';
 import { en } from '@/i18n/en';
 import { ja } from '@/i18n/ja';
@@ -145,8 +145,7 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
           bombShare: pct(droneBomb.damageShare),
           max: POISON_NOVA.maxStacks,
           beamPierce: pct(BEAM.pierce.awakened.damageShare),
-          slamWaveScale: GROUND_SLAM.aftershock.radiusScale,
-          slamWaveShare: pct(GROUND_SLAM.aftershock.damageShare),
+          thrustReach: pct(THRUST.pierce.reachScale - 1),
         })
       : '';
   }
@@ -166,7 +165,7 @@ export function masteryText(id: SkillId, tier: 1 | 2 = 1): string {
     droneTimes,
     stacks: POISON_NOVA.stacksPerHitAwakened,
     beamCarry: pct(BEAM.carryShare),
-    slamAmp: pct(GROUND_SLAM.stunAmplify),
+    thrustAgain: pct(THRUST.again.damageShare),
   });
 }
 
@@ -223,15 +222,14 @@ export function heldBonusText(id: SkillId): string {
 }
 
 export function skillSummary(id: SkillId): string {
-  // 광선's numbers are BEAM's (0.167), 내려찍기's GROUND_SLAM's (0.172);
+  // 광선's numbers are BEAM's (0.167), 찌르기's THRUST's (0.174);
   // the other summaries carry none to fill.
   return fill(t().names?.skillSummaries?.[id] ?? SKILLS[id].summary, {
     beamStep: `${Math.round(BEAM.rampPerStack * 100)}%`,
     beamShare: `${Math.round(BEAM.pierce.damageShare * 100)}%`,
     beamMax: `+${Math.round(BEAM.rampPerStack * BEAM.maxStacks * 100)}%`,
-    slamStun: GROUND_SLAM.stunMs / 1000,
-    slamRest: GROUND_SLAM.stunRestMs / 1000,
-    slamEdge: `${Math.round(GROUND_SLAM.edgeShare * 100)}%`,
+    thrustFall: `${Math.round((1 - THRUST.falloff) * 100)}%`,
+    thrustMin: `${Math.round(THRUST.minShare * 100)}%`,
   });
 }
 

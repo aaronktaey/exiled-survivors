@@ -16,7 +16,7 @@ import {
   SKILL_ICONS,
   POISON_NOVA_FX,
   BEAM_FX,
-  GROUND_SLAM_FX,
+  THRUST_FX,
   gearTexture,
   SKILL_PICK,
   RANKING,
@@ -114,7 +114,7 @@ export class BootScene extends Phaser.Scene {
     this.createThunderIcon();
     this.createPoisonNovaIcon();
     this.createBeamIcon();
-    this.createGroundSlamIcon();
+    this.createThrustIcon();
     this.createStrikeIcon();
     this.createTrophyTexture();
     this.createWebIcon();
@@ -1101,15 +1101,6 @@ export class BootScene extends Phaser.Scene {
         g.fillTriangle(tip[0] + o, tip[1] + o, bx - dy * 3 + o, by + dx * 3 + o, bx + dy * 3 + o, by - dx * 3 + o);
         break;
       }
-      case 'hammer': {
-        // 내려찍기's maul (0.172): a haft and a block of a head across its end.
-        along(0x6a4a2a, 2, -6, 11);
-        const [mx, my] = at(12);
-        stroke(look.trim, 6, mx - dy * 4, my + dx * 4, mx + dy * 4, my - dx * 4);
-        stroke(look.glow, 2, mx - dy * 4 + dx * 2, my + dx * 4 + dy * 2, mx + dy * 4 + dx * 2, my - dx * 4 + dy * 2);
-        tip = at(14);
-        break;
-      }
       case 'wand': {
         along(0x3a3a3a, 2, -1, 7);
         tip = at(9);
@@ -1802,33 +1793,42 @@ export class BootScene extends Phaser.Scene {
     graphics.destroy();
   }
 
-  /** 내려찍기 (0.172): a maul come down on the ground, cracks running out from under it. */
-  private createGroundSlamIcon(): void {
-    const key = SKILL_ICONS.groundSlam?.key;
+  /** 찌르기 (0.174): a spear driven up across the badge, the air torn behind it. */
+  private createThrustIcon(): void {
+    const key = SKILL_ICONS.thrust?.key;
     if (!key || this.textures.exists(key)) {
       return;
     }
 
     const size = 32;
     const c = size / 2;
-    const fx = GROUND_SLAM_FX;
+    const fx = THRUST_FX;
     const graphics = this.add.graphics();
-    graphics.fillStyle(0x24170e, 1);
+    graphics.fillStyle(0x141c2a, 1);
     graphics.fillCircle(c, c, size * 0.47);
-    graphics.lineStyle(2, fx.color, 1);
+    graphics.lineStyle(2, fx.glow, 1);
     graphics.strokeCircle(c, c, size * 0.42);
-    // The ground it struck, and the cracks out from the blow.
-    graphics.lineStyle(1.5, fx.core, 0.9);
-    graphics.lineBetween(c, 22, 8, 25);
-    graphics.lineBetween(c, 22, 24, 25);
-    graphics.lineBetween(c, 22, 12, 20);
-    graphics.lineBetween(c, 22, 21, 19.5);
-    graphics.lineBetween(c, 22, c + 1, 27);
-    // The haft, down from the upper right, and the head on the ground.
-    graphics.lineStyle(2.5, 0x8a5a3c, 1).lineBetween(24, 6, 17, 16);
-    graphics.fillStyle(0xc0c6d0, 1).fillRect(10, 14, 12, 7);
-    graphics.fillStyle(fx.color, 1).fillRect(10, 19, 12, 2);
-    graphics.lineStyle(1, 0x24170e, 1).strokeRect(10, 14, 12, 7);
+    // The streaks it leaves, either side of the shaft.
+    graphics.lineStyle(1.5, fx.glow, 0.8);
+    graphics.lineBetween(6, 19, 13, 12);
+    graphics.lineBetween(13, 26, 20, 19);
+    // The shaft, up from the lower left.
+    graphics.lineStyle(4.5, fx.outline, 1).lineBetween(7, 25, 19, 13);
+    graphics.lineStyle(2.5, fx.shaft, 1).lineBetween(7, 25, 19, 13);
+    // The tassel and the leaf of a head.
+    graphics.lineStyle(2, fx.tasselColor, 1);
+    graphics.lineBetween(18, 14, 14.5, 13.5);
+    graphics.lineBetween(18, 14, 18.5, 17.5);
+    const head = (grow: number): Phaser.Math.Vector2[] => [
+      new Phaser.Math.Vector2(27 + grow, 5 - grow),
+      new Phaser.Math.Vector2(24.5 + grow, 12.5 + grow * 0.5),
+      new Phaser.Math.Vector2(17.5 - grow, 14.5 + grow),
+      new Phaser.Math.Vector2(19.5 - grow * 0.5, 7.5 - grow),
+    ];
+    graphics.fillStyle(fx.outline, 1).fillPoints(head(1.2), true);
+    graphics.fillStyle(fx.steel, 1).fillPoints(head(0), true);
+    graphics.fillStyle(fx.shade, 0.6).fillTriangle(27, 5, 24.5, 12.5, 17.5, 14.5);
+    graphics.lineStyle(1.2, fx.core, 1).lineBetween(27, 5, 18, 14);
     graphics.generateTexture(key, size, size);
     graphics.destroy();
   }

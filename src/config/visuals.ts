@@ -314,8 +314,8 @@ export const SKILL_ICONS: Record<string, { readonly pixel?: PixelIconId; readonl
   poisonNova: { key: 'tex-skill-poisonNova' },
   // Drawn at boot: a ray out of a lens (0.167).
   beam: { key: 'tex-skill-beam' },
-  // Drawn at boot (0.172): a hammer come down on cracked ground.
-  groundSlam: { key: 'tex-skill-groundSlam' },
+  // Drawn at boot (0.174): a spear driven up across the badge.
+  thrust: { key: 'tex-skill-thrust' },
 };
 
 /** How big a skill icon is drawn, on the ground and on a card. */
@@ -1040,7 +1040,7 @@ export const DAMAGE_NUMBERS = {
 export const LOOK_CANVAS = { size: 56, inset: 12 } as const;
 
 /** What a survivor carries in its look: drawn by BootScene.createLookTextures. */
-export type LookProp = 'none' | 'sword' | 'staff' | 'wand' | 'spear' | 'orb' | 'rod' | 'remote' | 'hammer';
+export type LookProp = 'none' | 'sword' | 'staff' | 'wand' | 'spear' | 'orb' | 'rod' | 'remote';
 
 export interface PlayerLook {
   /** The robe or tunic, its trim (belt, cuffs, hem), and the hood or hair. */
@@ -1081,8 +1081,8 @@ export const PLAYER_LOOK: {
     poisonNova: { robe: 0x3a5a22, trim: 0x9be35a, hood: 0x22361a, prop: 'orb', glow: 0x9be35a },
     // 0.167: a seer in white and rose, a rod that throws the ray.
     beam: { robe: 0xe6dfe9, trim: 0xff6fb5, hood: 0xb9a9c4, prop: 'rod', glow: 0xff8fc8 },
-    // 0.172: a quarryman in earth brown with a maul.
-    groundSlam: { robe: 0x6b4a2e, trim: 0xe0a050, hood: 0x3d2a1a, prop: 'hammer', glow: 0xffc46b },
+    // 0.174: a lancer in slate and red, a steel-headed spear.
+    thrust: { robe: 0x34495a, trim: 0x9a6a44, hood: 0x8a2a26, prop: 'spear', glow: 0xe6ecf5 },
   },
 };
 
@@ -1164,28 +1164,50 @@ export const BEAM_FX = {
 } as const;
 
 /**
- * 내려찍기 (0.172): the blow is a flash at the middle, a dust ring going out
- * to its reach over `growMs`, cracks out from the middle and stones thrown
- * up, gone `fadeMs` after. The aftershock (2차 각성) is the ring alone, at
- * `aftershockAlpha`. `stars` turn over a 기절 enemy's head.
+ * 찌르기 (0.174, the user: "창으로 찌르는듯한 이펙트"): a spear — shaft,
+ * tassel, a leaf of a head — shot out from the survivor to the skill's
+ * reach in `outMs`, held `holdMs`, drawn back and faded over `backMs`. A
+ * lance of light and a few streaks go with it, the point glints as it
+ * reaches full stretch, and each enemy run through shows a puncture with
+ * sparks thrown on out of its back. The 각성's second jab goes in
+ * `secondOffset` to the side, lighter; at the 2차 각성 the head is gold.
  */
-export const GROUND_SLAM_FX = {
-  color: 0xe0a050,
-  dust: 0x8a6a48,
-  core: 0xfff2d0,
-  crack: 0x2a1a10,
-  growMs: 160,
-  fadeMs: 320,
-  flashMs: 90,
-  fillAlpha: 0.2,
-  edgeWidth: 4,
-  cracks: 7,
-  stones: 10,
-  aftershockAlpha: 0.6,
-  stars: 3,
-  starColor: 0xffe066,
-  starSize: 2.2,
-  starTurnMs: 700,
+export const THRUST_FX = {
+  steel: 0xdfe6f2,
+  shade: 0x8793a8,
+  core: 0xffffff,
+  outline: 0x1a2030,
+  shaft: 0x9a6a44,
+  tasselColor: 0xd8483a,
+  glow: 0xbfe0ff,
+  gold: 0xffd76a,
+  goldGlow: 0xffe9a8,
+  spark: 0xfff2c0,
+  /** How far behind the survivor's middle the butt sits, and the head. */
+  grip: 8,
+  headLength: 20,
+  headWidth: 11,
+  shaftWidth: 3,
+  tassel: 7,
+  /** How far behind full stretch the point starts, beyond the head's own length. */
+  drawBack: 4,
+  outMs: 70,
+  holdMs: 60,
+  backMs: 150,
+  lanceWidth: 12,
+  lanceAlpha: 0.3,
+  overshoot: 14,
+  streaks: 4,
+  streakSpread: 9,
+  glint: 13,
+  glintMs: 90,
+  woundMs: 200,
+  woundRadius: 6,
+  sparks: 5,
+  sparkFan: 1.1,
+  sparkReach: 26,
+  secondOffset: 5,
+  secondAlpha: 0.8,
 } as const;
 
 /** 독성폭발's ring and the bubble over a poisoned enemy (0.122). */

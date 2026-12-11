@@ -146,7 +146,7 @@ import {
   Drone,
   PoisonNova,
   Beam,
-  GroundSlam,
+  Thrust,
   ThunderStrike,
   UNSPUN_SKILL,
   type SkillDefinition,
@@ -155,8 +155,8 @@ import {
 } from '@/weapons';
 
 /** How each skill turns into the weapon that runs it. */
-/** The skills whose `range` is the area they hit: 타격's swing, 독성폭발's ring, 내려찍기's blow. */
-const AREA_RANGED: ReadonlySet<SkillId> = new Set(['meleeStrike', 'poisonNova', 'groundSlam']);
+/** The skills whose `range` is the area they hit: 타격's swing, 독성폭발's ring. */
+const AREA_RANGED: ReadonlySet<SkillId> = new Set(['meleeStrike', 'poisonNova']);
 
 const WEAPONS: Record<SkillId, (scene: Phaser.Scene) => Weapon> = {
   meleeStrike: (scene) => new MeleeStrike(scene),
@@ -167,7 +167,7 @@ const WEAPONS: Record<SkillId, (scene: Phaser.Scene) => Weapon> = {
   drone: (scene) => new Drone(scene),
   poisonNova: (scene) => new PoisonNova(scene),
   beam: (scene) => new Beam(scene),
-  groundSlam: (scene) => new GroundSlam(scene),
+  thrust: (scene) => new Thrust(scene),
   thunderStrike: (scene) => new ThunderStrike(scene),
 };
 
@@ -695,7 +695,7 @@ export class GameScene extends Phaser.Scene {
         enemies: this.spawner.group,
         damage: this.damageOf(id),
         cooldownMs: this.cooldownOf(id),
-        // A skill whose range is its area: the held 효과범위 widens it (0.84, 0.122, 0.172).
+        // A skill whose range is its area: the held 효과범위 widens it (0.84, 0.122).
         range: this.progression.rangeFor(id) * (AREA_RANGED.has(id) ? this.areaScale : 1),
         projectileSpeed: stats.projectileSpeed,
         chainCount: stats.chainCount,
