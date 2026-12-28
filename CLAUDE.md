@@ -745,9 +745,8 @@ Read `git log` for what changed and when. What is not in the log:
   over, and a 금지 stamp on the banned card; 0.130 reverted all of it. The
   code is in that commit if any of it is wanted back.
 - **The first skill is chosen from every skill (0.82).** `openStartPick`
-  offers `DROPPABLE_SKILLS` whole; `SkillPickScene` lays the cards in rows
-  of up to three (0.79's layout). The 무작위 스킬 drop still offers
-  `SKILL_PICK.choices`.
+  offers `DROPPABLE_SKILLS` whole, in pages since 0.176 (below). The
+  무작위 스킬 drop still offers `SKILL_PICK.choices`.
 - **보유 효과 (0.84, the user's ask).** Holding a skill — main or found —
   gives every skill (itself included) and the survivor its line in
   `SKILL_HELD_BONUS` (balance.ts): 낙뢰 crit points on the base, 화염구
@@ -885,13 +884,34 @@ Read `git log` for what changed and when. What is not in the log:
     A saved run holding a skill id not in `SKILLS` is thrown away by
     `saveGame.read` (its weapon is gone and its level is read off stats);
     a board row or 내 기록 with `groundSlam` shows no icon, as any unknown id.
-- **The start pick past nine cards (0.172).** Ten skills made a fourth
-  row, and a phone lying down then had cards 51 high with their lines over
-  each other. `SkillPickScene` now takes as many across as keep it to three
-  rows (`across`), where the width fits them at 150; upright it is still
-  two across. A thirteenth card goes five across on a PC; check a phone
-  lying down (844×390) whenever a skill is added — test-responsive does
-  not catch lines crossing there.
+- **The start pick turns in pages (0.176, the user's picks).** Ten skills
+  in five rows cut every card short on a phone held upright. Now a page is
+  `SKILL_PICK_LAYOUT`'s grid (visuals.ts): two by two upright, four in a
+  row lying down (fewer across only where a card would be under
+  `minCardWidth`), on every screen. Pages turn by the large glowing ◀ ▶
+  at the sides (`arrows`, nudging outward, faint with no page that way),
+  a sideways swipe (`watchSwipe`, POINTER_UP and POINTER_UP_OUTSIDE — a
+  mouse let go beside the canvas says the second), ← → past a page's edge,
+  or Q · E; dots and "1 / 3" under the cards. Number keys take the page's
+  own cards. Paged, a card is taken on release (a press may be a swipe);
+  on one page, on press, as before.
+  - Cards are as tall as the longest words need (`planPages` measures
+    with scratch labels, `measureCard`): the picture over the words
+    (`tall`) or beside the name (`header`) where that gives the words
+    room. The user chose to keep four a page over showing every word, so
+    the long ones (광선, 독성폭발, 찌르기, 드론 on a short screen) end in …
+    over a 전체 보기 ▼ button (`addMoreButton`, only on a cut card) that
+    opens `openDetail`: every word, 이 스킬 선택 and 닫기; Tab opens it for
+    the card under the cursor, Esc or Tab closes. Do not shrink the words
+    to fit: the game font is pixels, and a smaller size draws no smaller.
+  - A choice that fits on one page (a 무작위 스킬's three) is laid exactly
+    as before (`planOnePage`: ≤3 across, 210 high, four lines) — no
+    arrows, no 전체 보기; widening that is the user's call.
+  - test-skillpick 2b–2c drive it, 전체 보기 with `maxCardHeight` lowered for
+    the check (the harness's window cuts no card, and a window resized by
+    `Emulation.setDeviceMetricsOverride` mid-suite went back to its own size
+    under four workers). A new skill can push a fourth page or cut more
+    cards; look at 390×844 and 844×390 when one is added.
 - **A share check needs rolls enough for every skill (0.172).** test-ice's
   and test-chain's "even share of the skill drop" checks failed by chance
   once the pool grew: a new skill thins every share. They roll 450,000 and
@@ -900,6 +920,10 @@ Read `git log` for what changed and when. What is not in the log:
   need fontTools and brotli, which the Mac's python3 does not have:
   `python3 -m venv /tmp/fontvenv && /tmp/fontvenv/bin/pip install fonttools
   brotli`, then run the tools with `/tmp/fontvenv/bin/python`.
+  The user's Windows PC has no Python at all (2026-12-28). There, a text
+  that needs a character the cut fonts lack is reworded (0.176 did: the
+  zh font takes every character of patchNotes.ts, kana included) or the
+  fonts are recut on the Mac; installing Python is the user's call.
 - **Trial skills (0.96).** `SKILL_TRIAL` (balance.ts) names skills offered
   only to listed account ids — the 드론, to the user's own (Taeyeon Kim,
   `mli6lWxFN7F41CC6`), while it was tried — empty since 0.97. `systems/SkillGate.skillOffered`
@@ -1205,8 +1229,15 @@ Read `git log` for what changed and when. What is not in the log:
   clear, where it was meant). A drop placed directly (`drop*At` from debug
   keys, tests, a 제단) lies exactly where put, and a hidden one is not moved
   nor kept clear of. A new `drop*At` goes through `settle`, and a new drop
-  group in `crowded`'s list. `tests/look-drops.mjs` (not a suite) kills a
-  우두머리 with every drop forced and shoots it to `shots/look-drops-*.png`.
+  group in `footprintsNear`'s list. `tests/look-drops.mjs` (not a suite) kills a
+  우두머리 with every drop forced and shoots it to `shots/look-drops-*.png`
+  (run it through run-all, on a fresh page: drops left from before count).
+  **Lay a drop at most twice (0.176).** 0.175 laid it again at every spot it
+  tried — `drop()` redraws the name — against every drop on the field, and
+  a 우두머리 kill among ~85 drops took up to 100 ms (2–11 before; test-altar,
+  600 kills on one spot, went from minutes to 18). Now the spots are tried
+  on the footprint moved there, against the drops near enough, gathered
+  once; measure a kill's time with drops piled up after touching `settle`.
 - **One drop rule.** Every ordinary drop is multiplied by the kill's
   `Enemy.dropBonus`: 1 + `RARE.dropBonusPerAffix` per 속성 on a rare,
   1 + `BOSS.dropBonus` for a 우두머리. The 하얀 망고 and the 자석 are the

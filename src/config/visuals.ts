@@ -735,6 +735,35 @@ export const INVENTORY = {
   sideBySideFrom: 640,
 } as const;
 
+/**
+ * The skill cards (SkillPickScene) in pages (0.176, the user's picks: every
+ * screen, two by two upright and four in a row lying down, and a card whose
+ * words do not fit says so with a 전체 보기 button that opens them whole).
+ * Fewer cards than a page are one page shaped to them, with no arrows, laid
+ * as the 무작위 스킬's three always were. `arrow` is the ◀ ▶ either side —
+ * `edge` from the screen's side, drawn large, glowing, nudging outward every
+ * `nudgeMs`, faint where there is no page that way — `dots` the page marks
+ * under the cards, `swipe` how far a finger must slide sideways (and how
+ * much more sideways than up or down) to turn a page, and a turn slides the
+ * new page in by `slideBy` over `slideMs`. A card is never narrower than
+ * `minCardWidth` (a page takes fewer across first) nor taller than
+ * `maxCardHeight`, and is only as tall as its longest words need. `more` is
+ * the 전체 보기 button's height, `detail` the window it opens.
+ */
+export const SKILL_PICK_LAYOUT = {
+  upright: { columns: 2, rows: 2 },
+  lying: { columns: 4, rows: 1 },
+  minCardWidth: 130,
+  maxCardHeight: 360,
+  more: { height: 24 },
+  detail: { maxWidth: 420, pad: 18, buttonWidth: 150, buttonHeight: 40 },
+  arrow: { edge: 6, width: 30, height: 60, gap: 6, nudge: 6, nudgeMs: 520, dimAlpha: 0.22, glowStrength: 3 },
+  dots: { radius: 5, gap: 16, height: 26 },
+  swipe: { distance: 40, ratio: 1.5 },
+  slideBy: 40,
+  slideMs: 160,
+} as const;
+
 export const SCRIM = {
   /** 게임 가이드 · 패치노트 · 설정 · 제작자 정보 · 확인 창. */
   reading: 1,

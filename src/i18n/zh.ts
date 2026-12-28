@@ -624,8 +624,13 @@ export const zh: Strings = {
     drop: '随机技能',
     new: '新技能',
     upgrade: '强化 · Lv {level}',
-    hintKeyboard: '← → ↑ ↓ 移动   Space 选择   （1-6 直接选择）',
+    hintKeyboard: '← → ↑ ↓ 移动   Space 选择   （1-{n} 直接选择）',
     hintTouch: '点击想要的卡片',
+    hintKeyboardPaged: '← → ↑ ↓ 移动   Q · E 翻页   Tab 查看全部   Space 选择   （1-{n} 直接选择）',
+    hintTouchPaged: '点击 ◀ ▶ 或左右滑动翻页，再点击想要的卡片',
+    more: '查看全部 ▼',
+    detailPick: '选择此技能',
+    detailClose: '关闭',
   },
 
 
@@ -1077,7 +1082,10 @@ export const zh: Strings = {
       getSkills: [
         {
           title: '第一个技能',
-          lines: ['开局从所有技能中选一个。没有基础攻击，这个技能就是这一局的主技能。'],
+          lines: [
+            '开局从所有技能中选一个。没有基础攻击，这个技能就是这一局的主技能。',
+            '卡片分为多页，可用两侧的 ◀ ▶、左右滑动或 Q · E 键翻页。说明被截断的卡片可点「查看全部」（键盘为 Tab）阅读完整内容并直接选择。',
+          ],
         },
         {
           title: '技能掉落',

@@ -628,8 +628,13 @@ export const ko: Strings = {
     drop: '무작위 스킬',
     new: '새 스킬',
     upgrade: '강화 · Lv {level}',
-    hintKeyboard: '← → ↑ ↓ 이동   Space 선택   (1-6 으로 바로 선택)',
+    hintKeyboard: '← → ↑ ↓ 이동   Space 선택   (1-{n} 으로 바로 선택)',
     hintTouch: '원하는 카드를 누르세요',
+    hintKeyboardPaged: '← → ↑ ↓ 이동   Q · E 페이지   Tab 전체 보기   Space 선택   (1-{n} 바로 선택)',
+    hintTouchPaged: '◀ ▶ 를 누르거나 옆으로 밀어 넘기고, 원하는 카드를 누르세요',
+    more: '전체 보기 ▼',
+    detailPick: '이 스킬 선택',
+    detailClose: '닫기',
   },
 
 
@@ -910,6 +915,7 @@ export const ko: Strings = {
           title: '첫 스킬',
           lines: [
             '판을 시작하면 모든 스킬 중 하나를 고릅니다. 기본 공격은 따로 없고, 이 스킬이 그 판의 메인 스킬이 됩니다.',
+            '카드는 페이지로 나뉘어 있어 양옆 ◀ ▶, 옆으로 밀기, Q · E 키로 넘깁니다. 설명이 잘린 카드는 「전체 보기」(키보드는 Tab)로 전부 읽고 그 자리에서 고를 수 있습니다.',
           ],
         },
         {

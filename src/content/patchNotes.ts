@@ -15,6 +15,36 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '0.176',
+    date: '2026-12-28',
+    changes: {
+      ko: [
+        '시작 스킬 화면이 페이지를 넘기는 방식으로 바뀌었습니다. 세로 화면은 4장(2×2), 가로 화면은 4장씩 보이고, 양옆의 큰 ◀ ▶ 화살표나 옆으로 밀기, Q · E 키로 넘깁니다. 아래 점이 지금 몇 번째 페이지인지 알려 줍니다.',
+        '카드 설명이 카드에 다 들어가지 않으면 끝에 …와 「전체 보기」 버튼이 붙습니다. 누르면 설명 전체가 창으로 열리고, 그 창에서 바로 스킬을 고를 수 있습니다(키보드는 Tab).',
+        '시작 스킬 화면의 숫자 키는 지금 보이는 페이지의 카드를 고릅니다.',
+        '아이템이 많이 떨어져 있는 곳에서 적을 처치할 때 화면이 잠깐씩 멈추던 문제를 고쳤습니다.',
+      ],
+      en: [
+        'The starting skill screen now turns in pages: four cards at a time (two by two held upright, one row lying down), turned with the large ◀ ▶ arrows at the sides, a sideways swipe, or Q · E. The dots below show which page you are on.',
+        'A card whose description does not fit ends in … with a "Read all" button. It opens the whole description in a window, where you can take the skill straight away (Tab on a keyboard).',
+        'On the starting skill screen, number keys now pick the cards on the page shown.',
+        'Fixed brief freezes when killing enemies where many items lay on the ground.',
+      ],
+      ja: [
+        '開始スキル画面がページをめくる方式になりました。縦画面は4枚（2×2）、横画面は横一列に4枚ずつ表示され、両側の大きな ◀ ▶ 矢印、左右にスライド、Q · E キーでめくります。下の点で今何ページ目かが分かります。',
+        'カードの説明が収まらないときは、末尾に … と「全文を見る」ボタンが付きます。押すと説明全体がウィンドウで開き、そこからそのままスキルを選べます（キーボードは Tab）。',
+        '開始スキル画面の数字キーは、表示中のページのカードを選ぶようになりました。',
+        'アイテムが多く落ちている場所で敵を倒すと、画面が一瞬止まる問題を修正しました。',
+      ],
+      zh: [
+        '初始技能画面改为翻页方式：竖屏每页 4 张（2×2），横屏每页一排 4 张，可用两侧的大 ◀ ▶ 箭头、左右滑动或 Q · E 键翻页。下方的圆点显示当前是第几页。',
+        '卡片说明放不下时，末尾会显示 … 和「查看全部」按钮。点击后会在窗口中显示完整说明，并可直接在窗口中选择该技能（键盘为 Tab）。',
+        '初始技能画面的数字键现在选择当前页面上的卡片。',
+        '修复了在地上有大量物品的地方击杀敌人时画面短暂卡顿的问题。',
+      ],
+    },
+  },
+  {
     version: '0.175',
     date: '2026-12-11',
     changes: {

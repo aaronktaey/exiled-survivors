@@ -522,23 +522,19 @@ export class CombatSystem {
   }
 
   /**
-   * A fresh drop's sound — or, if the 아이템 필터 has it switched off, its
-   * hiding: it still lies there to be walked over or taken by a 자석, it is
-   * only not seen or heard (until 2026-10-18 it never landed at all).
-   */
-  /**
-   * Every drop ends here: hidden by the 아이템 필터, or heard — by the tier
-   * its own label was shown as (0.111: one ladder, DROP_LABEL.tiers and
-   * AUDIO.drops, so a drop never looks one tier and sounds another). Its
-   * pillar the label stood up already. One with no label (the 포션) is silent.
-   */
-  /**
    * Lays a drop and lands it. Off a kill (`spreading`) a drop that would lie
    * over another — its picture or its name — is laid again at the nearest
    * spot round where it was meant that is clear of every other, so what a
    * 우두머리 leaves can each be read (the user's ask: its skill sat under its
    * sword, name on name). A drop placed directly (debug keys, tests) lies
    * exactly where it was put, and so does one the 아이템 필터 hides.
+   *
+   * It is laid once where it was meant and at most once more (0.176): the
+   * spots round it are tried on its footprint moved there, against the
+   * footprints of the drops near enough to matter, gathered once. 0.175
+   * laid it again at every spot it tried — a fresh name drawn each time —
+   * and against every drop on the field, and a kill among ~85 drops took up
+   * to 100ms where it had taken 2–11.
    */
   private settle(
     item: GroundItem,
@@ -548,43 +544,60 @@ export class CombatSystem {
     lay: (x: number, y: number) => void,
   ): void {
     lay(x, y);
-    if (this.spreading && shown && this.crowded(item)) {
-      let clear = false;
-      for (const [dx, dy] of DROP_SPREAD_OFFSETS) {
-        lay(...this.onGround(x + dx, y + dy));
-        if (!this.crowded(item)) {
-          clear = true;
-          break;
+    if (this.spreading && shown) {
+      const mine = item.footprint(DROP_SPREAD.margin);
+      const others = this.footprintsNear(item, mine, DROP_SPREAD.step * DROP_SPREAD.rings);
+      if (others.some((other) => Phaser.Geom.Rectangle.Overlaps(mine, other))) {
+        const moved = new Phaser.Geom.Rectangle(0, 0, mine.width, mine.height);
+        for (const [dx, dy] of DROP_SPREAD_OFFSETS) {
+          const [px, py] = this.onGround(x + dx, y + dy);
+          moved.setPosition(mine.x + px - x, mine.y + py - y);
+          if (!others.some((other) => Phaser.Geom.Rectangle.Overlaps(moved, other))) {
+            lay(px, py);
+            break;
+          }
         }
-      }
-      if (!clear) {
-        lay(x, y);
+        // No spot clear: it stays where it was meant, as it was laid.
       }
     }
     this.land(item, shown);
   }
 
-  /** True while `item` lies over another drop that can be seen. */
-  private crowded(item: GroundItem): boolean {
-    const mine = item.footprint(DROP_SPREAD.margin);
+  /**
+   * The footprints of the seen drops, `item` aside, that come within `reach`
+   * of `mine` — the only ones a spot round it could meet.
+   */
+  private footprintsNear(item: GroundItem, mine: Phaser.Geom.Rectangle, reach: number): Phaser.Geom.Rectangle[] {
+    const area = new Phaser.Geom.Rectangle(mine.x - reach, mine.y - reach, mine.width + reach * 2, mine.height + reach * 2);
     const groups = [
       this.skillDrops, this.gearDrops, this.orbDrops, this.boneDrops, this.randomSkillDrops,
       this.mangoDrops, this.magnetDrops, this.unknownRuneDrops, this.talentShardDrops,
       this.potions, this.altars,
     ];
-    return groups.some((group) =>
-      group.getChildren().some((child) => {
+    const near: Phaser.Geom.Rectangle[] = [];
+    for (const group of groups) {
+      for (const child of group.getChildren()) {
         const other = child as GroundItem;
-        return (
-          other !== item &&
-          other.active &&
-          !other.concealed &&
-          Phaser.Geom.Rectangle.Overlaps(mine, other.footprint(0))
-        );
-      }),
-    );
+        if (other === item || !other.active || other.concealed) {
+          continue;
+        }
+        const box = other.footprint(0);
+        if (Phaser.Geom.Rectangle.Overlaps(area, box)) {
+          near.push(box);
+        }
+      }
+    }
+    return near;
   }
 
+  /**
+   * Every drop ends here: hidden by the 아이템 필터 — it still lies there to
+   * be walked over or taken by a 자석, it is only not seen or heard — or
+   * heard, by the tier its own label was shown as (0.111: one ladder,
+   * DROP_LABEL.tiers and AUDIO.drops, so a drop never looks one tier and
+   * sounds another). Its pillar the label stood up already. One with no
+   * label (the 포션) is silent.
+   */
   private land(item: GroundItem, shown: boolean): void {
     if (!shown) {
       item.conceal();

@@ -624,8 +624,13 @@ export const en: Strings = {
     drop: 'Random skill',
     new: 'New',
     upgrade: 'Upgrade · Lv {level}',
-    hintKeyboard: 'Arrows to move   Space to choose   (1–6 to choose at once)',
+    hintKeyboard: 'Arrows to move   Space to choose   (1–{n} to choose at once)',
     hintTouch: 'Tap the card you want',
+    hintKeyboardPaged: 'Arrows move   Q · E page   Tab read all   Space choose   (1–{n} at once)',
+    hintTouchPaged: 'Tap ◀ ▶ or swipe to turn the page, then tap the card you want',
+    more: 'Read all ▼',
+    detailPick: 'Take this skill',
+    detailClose: 'Close',
   },
 
 
@@ -1079,7 +1084,10 @@ export const en: Strings = {
       getSkills: [
         {
           title: 'The first skill',
-          lines: ['A run starts by choosing any one skill. There is no basic attack: this is the run’s main skill.'],
+          lines: [
+            'A run starts by choosing any one skill. There is no basic attack: this is the run’s main skill.',
+            'The cards come in pages, turned with ◀ ▶ at the sides, a sideways swipe or Q · E. A card whose description is cut short has "Read all" (Tab on a keyboard) to read it whole and take it from there.',
+          ],
         },
         {
           title: 'Skill drops',

@@ -770,8 +770,18 @@ export interface Strings {
     /** On a card: not held yet, or held at {level}. */
     readonly new: string;
     readonly upgrade: string;
+    /** {n}: how many cards a number key can take. */
     readonly hintKeyboard: string;
     readonly hintTouch: string;
+    /** Over pages (0.176): Q · E turn them, {n} the page's own cards. */
+    readonly hintKeyboardPaged: string;
+    /** Over pages: ◀ ▶ or a swipe turn them. */
+    readonly hintTouchPaged: string;
+    /** The button on a card whose words did not all fit (0.176). */
+    readonly more: string;
+    /** The window it opens: take the skill, or close. */
+    readonly detailPick: string;
+    readonly detailClose: string;
   };
 
   readonly upgrade: {

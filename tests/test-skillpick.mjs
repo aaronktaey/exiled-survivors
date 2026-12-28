@@ -67,14 +67,139 @@ await shot('skillpick-01-start');
 
 // With a real mouse: the page is a scaled canvas, so a card's place in the
 // game is turned into where it is on the page before the pointer goes there.
+// Only the first page's cards are on screen (0.176: the cards come in pages).
+const toPage = (x, y) => pick(`
+  const r = window.game.canvas.getBoundingClientRect();
+  const k = r.width / s.scale.width;
+  return { x: r.left + ${x} * k, y: r.top + ${y} * k };
+`);
 const cardsOnPage = await pick(`
   const r = window.game.canvas.getBoundingClientRect();
   const k = r.width / s.scale.width;
-  return s.cards.map((c) => ({ x: r.left + c.x * k, y: r.top + c.y * k }));
+  return s.cards.filter((c) => c.page === 0).map((c) => ({ x: r.left + c.x * k, y: r.top + c.y * k }));
 `);
 const mouse = (type, at) => cdp.send('Input.dispatchMouseEvent',
   { type, x: at.x, y: at.y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+const key = async (code, k = code) => {
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', code, key: k });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', code, key: k });
+  await sleep(120);
+};
+await cdp.until(`window.game.scene.getScene('SkillPickScene').unlocked`, 5000, 100);
 await sleep(400);
+
+// --- 2b. pages (0.176): a page is SKILL_PICK_LAYOUT's grid, turned by ◀ ▶, a swipe, ← → and Q · E ---
+const paging = await pick(`
+  const look = window.config.SKILL_PICK_LAYOUT;
+  const grid = s.scale.width > s.scale.height ? look.lying : look.upright;
+  return { pages: s.pages, perPage: s.perPage, want: grid.columns * grid.rows, count: s.cards.length, page: s.page,
+    shown: s.cards.filter((c) => c.panel.visible).map((c) => s.cards.indexOf(c)),
+    arrows: s.arrows.map((a) => ({ by: a.by, alpha: a.shape.alpha })), dots: s.dots.length, label: s.pageLabel?.text };
+`);
+console.log('paging:', JSON.stringify(paging));
+check('every skill in pages of the layout’s grid, only the first page’s cards shown',
+  paging.pages === Math.ceil(paging.count / paging.perPage) && paging.pages > 1 && paging.perPage <= paging.want &&
+    JSON.stringify(paging.shown) === JSON.stringify([...Array(paging.perPage).keys()]), JSON.stringify(paging));
+check('◀ ▶ either side — ◀ faint on the first page, ▶ lit — with a dot a page and “1 / N”',
+  paging.arrows.length === 2 && paging.arrows[0].alpha < 0.5 && paging.arrows[1].alpha === 1 &&
+    paging.dots === paging.pages && paging.label === `1 / ${paging.pages}`, JSON.stringify(paging));
+const pageNow = () => pick(`return { page: s.page, selected: s.selected, picked: !window.game.scene.isActive('SkillPickScene') ? 'gone' : '' };`);
+const rightArrow = await pick(`const a = s.arrows.find((a) => a.by === 1); return { x: a.x, y: a.shape.y };`);
+const rightAt = await toPage(rightArrow.x, rightArrow.y);
+await mouse('mousePressed', rightAt);
+await mouse('mouseReleased', rightAt);
+await sleep(300);
+const afterArrow = await pageNow();
+check('clicking ▶ turns to the next page, and takes no card', afterArrow.page === 1 && afterArrow.picked === '', JSON.stringify(afterArrow));
+await key('KeyQ', 'q');
+const afterQ = await pageNow();
+await key('KeyE', 'e');
+const afterE = await pageNow();
+check('Q turns back a page, E on a page', afterQ.page === 0 && afterE.page === 1, JSON.stringify({ afterQ, afterE }));
+// ← from the page's first card goes on to the page before's last; → past a page's last card to the next page's first.
+await pick(`s.turnPage(-1); return 1;`);
+await pick(`s.selected = s.perPage - 1; return 1;`);
+await key('ArrowRight');
+const pastEnd = await pageNow();
+await key('ArrowLeft');
+const backAgain = await pageNow();
+check('→ past the page’s last card turns to the next page’s first, ← back again',
+  pastEnd.page === 1 && pastEnd.selected === paging.perPage && backAgain.page === 0 && backAgain.selected === paging.perPage - 1,
+  JSON.stringify({ pastEnd, backAgain }));
+// A swipe: pressed on a card, dragged sideways and let go — a page turned, the card not taken.
+const swipeFrom = cardsOnPage[0];
+await mouse('mousePressed', swipeFrom);
+for (let i = 1; i <= 6; i++) {
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: swipeFrom.x - i * 25, y: swipeFrom.y, buttons: 1 });
+  await sleep(16);
+}
+await mouse('mouseReleased', { x: swipeFrom.x - 150, y: swipeFrom.y });
+await sleep(300);
+const swiped = await pageNow();
+check('a sideways swipe that starts on a card turns the page and takes nothing', swiped.page === 1 && swiped.picked === '', JSON.stringify(swiped));
+await pick(`s.turnPage(-1); s.selected = 0; return 1;`);
+
+// --- 2c. 전체 보기 (0.176): a card whose words do not fit ends them in … over a button that opens them whole ---
+// Cards held lower than their words need (SKILL_PICK_LAYOUT.maxCardHeight, put back after) cut the longest,
+// whatever the window — a phone lying down does it too, but a resized window was not reliable under load.
+const openPick = async () => {
+  await ev(`(() => { window.game.scene.getScene('GameScene').scene.start('GameScene', { save: null, startPick: true }); return 1; })()`);
+  await cdp.until(`window.game.scene.isActive('SkillPickScene') && window.game.scene.getScene('SkillPickScene').unlocked`, 10000, 100);
+  await sleep(300);
+};
+const tallestBefore = await ev(`window.config.SKILL_PICK_LAYOUT.maxCardHeight`);
+await ev(`(() => { window.config.SKILL_PICK_LAYOUT.maxCardHeight = 170; return 1; })()`);
+await openPick();
+const cut = await pick(`
+  const c = s.cards.find((c) => c.more);
+  return { any: s.cards.some((c) => c.more), all: s.cards.filter((c) => c.more).every((c) => c.body.text.endsWith('…')),
+    unmarked: s.cards.filter((c) => !c.more && c.body.style.maxLines && c.body.style.maxLines < c.body.getWrappedText(c.body.text).length).map((c) => c.skill),
+    index: c ? s.cards.indexOf(c) : -1, page: c ? c.page : -1, perPage: s.perPage,
+    screen: s.scale.width + "x" + s.scale.height, card: Math.round(s.cards[0].panel.width) + "x" + Math.round(s.cards[0].panel.height),
+    lang: window.settings?.value?.language ?? document.documentElement.lang };
+`);
+const gridSize = await pick(`const g = s.scale.width > s.scale.height ? window.config.SKILL_PICK_LAYOUT.lying : window.config.SKILL_PICK_LAYOUT.upright; return g.columns * g.rows;`);
+check('cards too short for their words keep the page’s grid, and none is cut without saying so — every cut card ends in … over its 전체 보기 button',
+  cut.perPage === gridSize && cut.any && cut.all && cut.unmarked.length === 0, JSON.stringify(cut));
+if (cut.index >= 0) {
+  await pick(`s.showPage(${cut.page}, 0); s.selected = ${cut.index}; return 1;`);
+  await sleep(200);
+  const at = (expr) => pick(`const m = ${expr}; const r = window.game.canvas.getBoundingClientRect(); const k = r.width / s.scale.width;
+    return { x: r.left + m.x * k, y: r.top + m.y * k };`);
+  const moreAt = await at(`s.cards[${cut.index}].more`);
+  await mouse('mousePressed', moreAt);
+  await mouse('mouseReleased', moreAt);
+  await sleep(300);
+  const detailOpen = await pick(`const d = s.detail; return { open: !!d, index: d?.index, whole: d ? !d.body.style.maxLines && !d.body.text.endsWith('…') : false,
+    active: window.game.scene.isActive('SkillPickScene') };`);
+  check('pressing 전체 보기 opens the card’s words whole, and takes no card',
+    detailOpen.open && detailOpen.index === cut.index && detailOpen.whole && detailOpen.active, JSON.stringify(detailOpen));
+  await key('Escape');
+  const closed = await pick(`return { open: !!s.detail, active: window.game.scene.isActive('SkillPickScene') };`);
+  check('Esc closes it, and the cards are still there to choose', !closed.open && closed.active, JSON.stringify(closed));
+  await key('Tab');
+  const tabbed = await pick(`return { open: !!s.detail, index: s.detail?.index };`);
+  await key('Tab');
+  const untabbed = await pick(`return !!s.detail;`);
+  check('Tab opens it for the card under the cursor, and Tab again closes it',
+    tabbed.open && tabbed.index === cut.index && !untabbed, JSON.stringify({ tabbed, untabbed }));
+  await key('Tab');
+  const takeAt = await at(`s.detail.pickButton`);
+  const want = await pick(`return s.cards[${cut.index}].skill;`);
+  await mouse('mousePressed', takeAt);
+  await mouse('mouseReleased', takeAt);
+  await sleep(700);
+  const takenFromWindow = await run(`return { owned: [...s.owned], pick: window.game.scene.isActive('SkillPickScene') };`);
+  check('its 이 스킬 선택 takes that card’s skill',
+    JSON.stringify(takenFromWindow.owned) === JSON.stringify([want]) && !takenFromWindow.pick, JSON.stringify({ want, takenFromWindow }));
+} else {
+  for (const n of ['pressing 전체 보기 opens the words whole', 'Esc closes it', 'Tab opens and closes it', 'its 이 스킬 선택 takes the skill']) {
+    check(`${n} (no card was cut — the check above says why)`, false);
+  }
+}
+await ev(`(() => { window.config.SKILL_PICK_LAYOUT.maxCardHeight = ${tallestBefore}; return 1; })()`);
+await openPick();
+await sleep(300);
 const hovered = [];
 for (const at of cardsOnPage) {
   await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: at.x, y: at.y });
@@ -253,13 +378,16 @@ await sleep(1500);
 await ev(`(() => { window.game.scene.getScene('GameOverScene').payload.onRestart(); return 1; })()`);
 await sleep(1500);
 check('다시하기 opens on the cards too', await active('SkillPickScene'));
-const again = await pick(`return s.payload.options;`);
-await sleep(400);
+const again = await pick(`return { options: s.payload.options, perPage: s.perPage };`);
+await cdp.until(`window.game.scene.getScene('SkillPickScene').unlocked`, 5000, 100);
+// On the second page, 2 is that page's second card (0.176: number keys count from the page shown).
+await cdp.tap('KeyE', 50, 'e');
+await sleep(300);
 await cdp.tap('Digit2', 50, '2');
 await sleep(900);
 const keyed = await run(`return [...s.owned];`);
-check('and 2 on the keyboard takes the second card',
-  JSON.stringify(keyed) === JSON.stringify([again[1]]), `took ${keyed.join(', ')}`);
+check('and on the second page, 2 on the keyboard takes that page’s second card',
+  JSON.stringify(keyed) === JSON.stringify([again.options[again.perPage + 1]]), `took ${keyed.join(', ')}`);
 
 console.log('\n=== SUMMARY ===');
 const failed = results.filter((r) => !r.p);

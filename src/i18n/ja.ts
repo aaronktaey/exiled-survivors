@@ -624,8 +624,13 @@ export const ja: Strings = {
     drop: 'ランダムスキル',
     new: '新スキル',
     upgrade: '強化 · Lv {level}',
-    hintKeyboard: '← → ↑ ↓ 移動   Space 選択   （1-6 ですぐ選択）',
+    hintKeyboard: '← → ↑ ↓ 移動   Space 選択   （1-{n} ですぐ選択）',
     hintTouch: '欲しいカードを押してください',
+    hintKeyboardPaged: '← → ↑ ↓ 移動   Q · E ページ   Tab 全文   Space 選択   （1-{n} ですぐ選択）',
+    hintTouchPaged: '◀ ▶ を押すか左右にスワイプしてページを送り、欲しいカードを押してください',
+    more: '全文を見る ▼',
+    detailPick: 'このスキルを選ぶ',
+    detailClose: '閉じる',
   },
 
 
@@ -1079,7 +1084,10 @@ export const ja: Strings = {
       getSkills: [
         {
           title: '最初のスキル',
-          lines: ['開始時にすべてのスキルから1つを選びます。基本攻撃はなく、このスキルがその回のメインスキルになります。'],
+          lines: [
+            '開始時にすべてのスキルから1つを選びます。基本攻撃はなく、このスキルがその回のメインスキルになります。',
+            'カードはページに分かれていて、両側の ◀ ▶、左右スワイプ、Q · E キーでめくります。説明が切れたカードは「全文を見る」（キーボードは Tab）で全部読み、その場で選べます。',
+          ],
         },
         {
           title: 'スキルのドロップ',
